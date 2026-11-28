@@ -44,7 +44,7 @@ const year = new Date().getFullYear();
         >
           support@ekddigital.com
         </a>
-        <p class="mt-3 text-sm leading-6 text-muted">EKD Digital · Technology guided by purpose and service</p>
+        <p class="mt-3 text-sm leading-6 text-muted">EKD Digital · Building a Better World Through KINGDOM Principles</p>
       </div>
     </div>
     <div class="border-t border-border/80">

@@ -90,6 +90,11 @@ We will re-read the official operation page while writing document 08 and tick o
 | D14 | Build the public pages as a modular Vue 3/TypeScript/Tailwind package under `backend/site`, then embed its production bundle in the existing Go API service. Keep the Vercel project root at `backend`. | Preserves one deployment and domain without Vercel Services or a second project; existing API routes remain intact. |
 | D15 | Describe BibleStage for individuals, study groups, churches, educators, and organizations; do not imply that it is only for church use. | Keep product positioning consistent with the software's broader audience. |
 | D16 | Installed, rights-cleared Bible packages are the primary source for passage reading and browsing; online APIs supplement the library and are never required to read installed text. | Keep reading and presentation available when the network or provider API is unavailable. |
+| D17 | Use EKD Digital's official tagline exactly: “Building a Better World Through KINGDOM Principles.” | Keep company references consistent with the EKD Digital codebase and brand. |
+| D18 | Bundle approved presentation backgrounds as optimized local assets. The app must not request background images from an API or remote URL; retain photographer, source ID, and licence details in the asset registry. | Keep presentations available offline and avoid image latency or broken remote links. |
+| D19 | Keep installed Bible text and user data on-device in SQLite packages and the local SQLite registry; use remote PostgreSQL for catalogue, licence, entitlement, and package-delivery metadata only. | Separate offline operation and private content from cloud metadata; never sync Bible text unless its licence explicitly permits it. |
+| D20 | A Bible edition's offline-download feature in another vendor's consumer app does not grant BibleStage permission to store, download, or redistribute that text. | Require rights for the exact edition and use before adding it to BibleStage's offline catalogue. |
+| D21 | Public setup and operating guides use screenshots from the actual app, with focused crops or callouts when they clarify a step; label the capture platform and distinguish implemented from planned features. | Make instructions actionable without presenting mockups or unverified platform behavior as fact. |
 
 ### 1.7 Important correction about "download any popular version"
 
@@ -213,9 +218,12 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-THM-06 | Built-in background assets are bundled locally for offline use; live slides never depend on a remote image URL. | MVP |
 | FR-THM-07 | Choose a bundled image/vector background or a non-image solid/gradient background independently of scripture typography. | MVP |
 | FR-THM-08 | Preview background and typography changes together; retain readable white scripture with a dark overlay or backing surface. | MVP |
-| FR-THM-09 | Expand the locally bundled theme set with dark, nature-inspired, and celestial-style SVG backgrounds; validate scripture contrast and record each asset's provenance and licence. | P1 |
+| FR-THM-09 | Expand the locally bundled theme set with dark, nature-inspired, and celestial-style SVG and photographic backgrounds; optimize photos for 16:9 slides, validate scripture contrast, and record each asset's provenance and licence. | P1 |
+| FR-THM-10 | Filter background choices by original artwork, photography, and gradients; show photo credit in the picker and keep all selected background files local to the app. | MVP |
 | FR-LIB-11 | Filter the Bible library by language and installation status; allow a local display-name override without changing provider metadata. | P1 |
 | FR-LIB-12 | Order available English translations KJV, ESV, NIV, NLT, BSB, then retain provider order for other entries; never add an unavailable version just to fill the preferred order. | MVP |
+| FR-LIB-13 | Resolve passage reads from an installed local package without an API request; online-only editions remain clearly marked and require connectivity. | MVP |
+| FR-LIB-14 | Never infer offline storage or redistribution rights from API access or a feature in another app; offer downloads only when the exact edition's licence permits them. | MVP |
 | FR-SNG-01 | Song library: title, author, copyright, CCLI number (optional), sections (verse, chorus, bridge, tag), arrangement order, multi-language lyrics. | P1 |
 | FR-SNG-02 | Quick song search and lyric auto-split into slides. | P1 |
 | FR-SVC-01 | Service programmes made of ordered items (scripture, song, announcement, media, note); reusable templates. | MVP (scripture only), P1 (all types) |
@@ -231,6 +239,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-WEB-04 | Serve the public pages at the production domain root and `/downloads` while preserving all existing `/api/v1` endpoints. | P1 |
 | FR-WEB-05 | List Bible version packages only when the exact text edition's redistribution rights are confirmed; show its version, language, license/attribution, and checksum. | P1 |
 | FR-WEB-06 | Provide `/docs` with getting-started instructions, verified current workflows, shortcut availability, platform status, app screenshots, and a clear distinction between available and planned features. | P1 |
+| FR-WEB-07 | Use task-focused screenshots in setup and operating guides; add a crop, highlight, or arrow when it helps locate a specific control, and label the capture environment. | P1 |
 | FR-KEY-01 | Configurable shortcuts; global hotkeys where the OS allows (on macOS and some Linux compositors this needs permissions). | MVP |
 | FR-KEY-02 | Defaults: Next, Previous, Show/Hide, Freeze, Send preview to live, Focus reference box. | MVP |
 | FR-KEY-03 | Provide discoverable defaults for help, reference search, programme list, preview/live, hide, freeze and previous/next navigation; avoid conflicting system shortcuts. | P1 |
@@ -688,10 +697,10 @@ Shows current slide, next slide, clock, elapsed and countdown timers, and operat
 | Browser context controls | FR-BIB-10 | P1 |
 | Reader and slide text scaling | FR-BIB-12 | MVP |
 | Theme gallery filtering and unsaved-change warning | FR-THM-05 | P1 |
-| Bundled art and CSS gradient theme backgrounds | FR-THM-06 to 08 | MVP |
+| Bundled art, licensed local photo backgrounds, and CSS gradients | FR-THM-06 to 10 | MVP/P1 |
 | Local panel preferences and language selection | FR-PREF-01 | P1 |
 
-Reference screenshots are a behavior/design guide, not a requirement to copy the legacy visual design. The screenshot files and their local filename map are intentionally excluded from Git; their derived feature requirements are captured in this document.
+Reference screenshots are a behavior/design guide, not a requirement to copy the legacy visual design. BibleShow reference screenshots remain excluded from Git; their derived feature requirements are captured in this document. The separately approved background photographs are bundled as optimized local app assets with descriptive names and retained source credits.
 
 ---
 
@@ -701,7 +710,9 @@ Reference screenshots are a behavior/design guide, not a requirement to copy the
 
 Modern, calm and fast. It should feel closer to a professional creative tool than to a legacy utility. The operator must be able to work in a dim room under pressure, so clarity beats decoration.
 
-Bundled themes must work offline. The initial decorative backgrounds are original local SVG artwork, designed for scripture contrast and included in the repository; no external image is fetched at presentation time. Openverse research identified potential public-domain/CC0 candidates, including [Dark ocean background](https://openverse.org/image/ed762a13-c29b-450b-8ff0-968011ec112a), [Night Mountains](https://openverse.org/image/36feec9f-ff72-48a2-b072-326c3c0bc7f7) and [Spruce close up](https://openverse.org/image/919bf6bb-b9c9-4698-8c01-823bc00e95c1). They are not bundled in the initial build: indexed licence metadata is not a substitute for checking the original source and attribution requirements.
+Bundled themes must work offline. Original SVG art, CSS gradients, and owner-supplied Unsplash photographs are packaged as local assets; no background image is fetched from an API or remote URL at presentation time. The owner confirmed the photographs were downloaded as free images. Keep their photographer, source photo ID, source page, and licence URL in the background registry, use descriptive local filenames, and retain credits in the picker. Resize photographic assets for 16:9 slides and apply a dark overlay so scripture remains legible. Openverse research identified potential public-domain/CC0 candidates, including [Dark ocean background](https://openverse.org/image/ed762a13-c29b-450b-8ff0-968011ec112a), [Night Mountains](https://openverse.org/image/36feec9f-ff72-48a2-b072-326c3c0bc7f7) and [Spruce close up](https://openverse.org/image/919bf6bb-b9c9-4698-8c01-823bc00e95c1). They are not bundled: indexed licence metadata is not a substitute for checking the original source and attribution requirements.
+
+The reference background folder contained 21 unique image files by SHA-256. Keep all 21 local source images under descriptive filenames without the `Unsplash` suffix; the app ships optimized WebP copies and records each photographer, source photo ID, and source filename. User-provided photographs featuring printed Bible text or people remain available in the photo category only when their contrast and composition remain suitable for scripture overlays.
 
 ### 9.2 Principles
 
@@ -942,7 +953,7 @@ Note: Bible full-text search is **not** a cloud endpoint, because the provider d
 
 The initial pages are implemented in `backend/site` and served by the existing Go service at `https://biblestage.ekddigital.com`. `backend/build.sh` builds the Tailwind-styled Vue bundle into `internal/website/dist` before compiling the Go binary, which embeds those assets. The Vercel project root remains `backend`; no second project or Services routing is required. The API handler retains `/api/v1/*`, and unknown API paths must not fall through to the website's single-page-app route. The pages are not live until the updated build is deployed. The legal pages are drafts and require review before launch.
 
-The public guide must document the current app accurately. Screenshots are captured from the running development preview and labeled with their capture environment; they must not be presented as native Windows or Linux screenshots unless captured and verified on those systems. BibleShow informs workflow requirements only; its manual text, images, and interface design are not copied.
+The public guide must document the current app accurately. Screenshots are captured from the running development preview and labeled with their capture environment; they must not be presented as native Windows or Linux screenshots unless captured and verified on those systems. Use focused screenshots or callouts to identify controls in task steps. BibleShow informs workflow requirements only; its manual text, images, and interface design are not copied.
 
 The target desktop platforms are Windows, macOS and mainstream Linux distributions. Exact minimum operating-system and hardware requirements must be published with the first verified installer rather than guessed before release.
 

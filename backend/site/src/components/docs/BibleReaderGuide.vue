@@ -20,10 +20,13 @@
       <article class="rounded-xl border border-border bg-white/60 p-5">
         <h3 class="font-semibold">Adjust the preview</h3>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
-          <li>Select a background from the preview's background choices.</li>
+          <li>Filter the background library to original artwork, photos, or gradients, then choose a local background.</li>
           <li>Use the text-size slider to adjust reading and slide text.</li>
           <li>Use <strong>Clear</strong> to remove the current passage.</li>
         </ul>
+        <p class="mt-3 text-xs leading-5 text-muted">
+          Background files are bundled with the app and do not require an image API or internet connection.
+        </p>
       </article>
     </div>
 

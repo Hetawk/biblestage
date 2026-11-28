@@ -36,10 +36,10 @@ const activeBackground = computed(
         class="absolute inset-0"
         :style="{ background: activeBackground.cssBackground }"
       />
-      <div class="absolute inset-0 bg-black/35" />
-      <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" />
+      <div class="absolute inset-0 bg-black/45" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
       <div class="relative flex min-h-[280px] h-full flex-col items-center justify-center overflow-y-auto px-6 py-7 text-center sm:px-10 sm:py-9">
-        <div v-if="passage?.content" class="w-full space-y-4">
+        <div v-if="passage?.content" class="w-full space-y-4 rounded-lg bg-black/35 px-4 py-4 shadow-xl backdrop-blur-[2px] sm:px-6 sm:py-5">
           <p
             v-if="passage.reference"
             class="font-mono text-[10px] uppercase tracking-[0.16em] text-white/85"
@@ -70,7 +70,7 @@ const activeBackground = computed(
       <BackgroundPicker v-model="selectedBackgroundId" :backgrounds="backgroundPresets" />
       <TextScaleControl id="slide-text-size" v-model="fontSize" label="Slide text size" />
       <p class="text-[10px] leading-4 text-muted">
-        Original artwork and CSS gradients. A dark text panel keeps white scripture readable across every background.
+        Backgrounds are bundled locally for offline use. Photo credits are shown here; a dark overlay improves text contrast.
       </p>
     </div>
   </section>

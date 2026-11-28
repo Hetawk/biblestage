@@ -10,7 +10,7 @@
           Prepare and <span class="text-[#e1ba7c]">present Bible passages.</span>
         </h1>
         <p class="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-          BibleStage helps individuals, groups, and organizations prepare Bible passages for personal study, teaching, worship, and presentations.
+          BibleStage helps churches, individuals, groups, and organizations prepare Bible passages for study, teaching, worship, and presentations.
         </p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <RouterLink

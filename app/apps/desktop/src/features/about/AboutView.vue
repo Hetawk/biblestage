@@ -4,7 +4,7 @@
       <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-gold-light">About BibleStage</p>
       <h1 class="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">Built to serve</h1>
       <p class="mt-3 max-w-2xl text-sm leading-6 text-subtle">
-        BibleStage is free-to-use desktop software from EKD Digital for individuals, groups, and organizations to prepare and present Bible passages.
+        BibleStage is free-to-use desktop software from EKD Digital for churches, individuals, groups, and organizations to prepare and present Bible passages.
       </p>
     </header>
 
@@ -14,7 +14,7 @@
           <img class="size-14 object-contain" src="/BibleStage-Logo.png" alt="BibleStage logo" />
           <div>
             <h2 class="font-display text-xl font-medium">EKD Digital</h2>
-            <p class="mt-1 text-xs text-muted">Technology guided by purpose and service</p>
+            <p class="mt-1 text-xs text-muted">Building a Better World Through KINGDOM Principles</p>
           </div>
         </div>
         <p class="mt-5 text-sm leading-6 text-subtle">

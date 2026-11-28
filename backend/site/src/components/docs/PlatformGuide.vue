@@ -11,7 +11,7 @@
         <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
           <li>Bible passage lookup with KJV selected by default.</li>
           <li>Translation selection and a second-language preview when editions are available.</li>
-          <li>Text-size and background controls for the local preview.</li>
+          <li>Text-size controls and locally bundled background art, photos, and gradients.</li>
           <li>About and support information.</li>
         </ul>
       </article>

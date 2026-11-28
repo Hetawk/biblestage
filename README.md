@@ -32,8 +32,9 @@ The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
 `https://bible-api.com`; the KJV default currently requires network access and
 is not yet bundled as an offline package. The current reader cannot browse
 installed Bible text offline; local package installation and book/chapter/verse
-browsing remain planned. For local development the API also loads `bible/.env`
-without printing its values.
+browsing remain planned. Presentation backgrounds are bundled locally and do
+not load from an image API. For local development the API also loads
+`bible/.env` without printing its values.
 
 Start the API:
 

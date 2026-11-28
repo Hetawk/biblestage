@@ -1,9 +1,25 @@
 <script setup lang="ts">
-import type { BackgroundPreset } from "./backgroundPresets";
+import { computed, ref } from "vue";
+import type { BackgroundCategory, BackgroundPreset } from "./backgrounds/types";
 
-defineProps<{ backgrounds: BackgroundPreset[] }>();
+const props = defineProps<{ backgrounds: BackgroundPreset[] }>();
 
 const selectedId = defineModel<string>({ required: true });
+const activeFilter = ref<"all" | BackgroundCategory>("all");
+const filters: Array<{ id: "all" | BackgroundCategory; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "artwork", label: "Artwork" },
+  { id: "photography", label: "Photos" },
+  { id: "gradient", label: "Gradients" },
+];
+const visibleBackgrounds = computed(() =>
+  activeFilter.value === "all"
+    ? props.backgrounds
+    : props.backgrounds.filter((background) => background.category === activeFilter.value),
+);
+const selectedBackground = computed(() =>
+  props.backgrounds.find((background) => background.id === selectedId.value),
+);
 </script>
 
 <template>
@@ -11,9 +27,22 @@ const selectedId = defineModel<string>({ required: true });
     <legend class="mb-2 font-mono text-[9px] uppercase tracking-[0.14em] text-subtle">
       Background
     </legend>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="mb-2 flex flex-wrap gap-1" role="group" aria-label="Filter backgrounds">
       <button
-        v-for="background in backgrounds"
+        v-for="filter in filters"
+        :key="filter.id"
+        class="rounded-md px-2 py-1 text-[9px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
+        :class="activeFilter === filter.id ? 'bg-gold/15 text-gold-light' : 'text-muted hover:bg-white/5 hover:text-subtle'"
+        :aria-pressed="activeFilter === filter.id"
+        type="button"
+        @click="activeFilter = filter.id"
+      >
+        {{ filter.label }}
+      </button>
+    </div>
+    <div class="grid max-h-60 grid-cols-3 gap-2 overflow-y-auto pr-1">
+      <button
+        v-for="background in visibleBackgrounds"
         :key="background.id"
         class="overflow-hidden rounded-lg border text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
         :class="selectedId === background.id ? 'border-gold ring-1 ring-gold/60' : 'border-white/10 hover:border-white/30'"
@@ -48,5 +77,8 @@ const selectedId = defineModel<string>({ required: true });
         </span>
       </button>
     </div>
+    <p v-if="selectedBackground?.credit" class="mt-2 text-[9px] leading-4 text-muted">
+      Photo by {{ selectedBackground.credit.photographer }} · {{ selectedBackground.credit.license }} · stored locally
+    </p>
   </fieldset>
 </template>

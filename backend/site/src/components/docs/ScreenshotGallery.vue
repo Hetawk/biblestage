@@ -3,22 +3,29 @@ const screenshots = [
   {
     src: "/docs/screenshots/bible-reader-kjv.png",
     alt: "BibleStage desktop preview showing the KJV passage John 3:16 in the reader and presentation preview.",
-    caption: "Bible reader and KJV preview · macOS browser preview · 1440 × 900",
+    caption: "Bible reader and KJV preview",
   },
   {
     src: "/docs/screenshots/audience-preview-deep-ocean.png",
     alt: "The KJV preview with the Deep ocean background selected.",
-    caption: "Background selection · macOS browser preview · 1440 × 900",
+    caption: "Background selection",
   },
   {
     src: "/docs/screenshots/about-and-support.png",
     alt: "BibleStage About screen with EKD Digital contact and support information.",
-    caption: "About and support · macOS browser preview · 1440 × 900",
+    caption: "About and support",
   },
   {
     src: "/docs/screenshots/bible-reader-compact.png",
     alt: "BibleStage reader with John 3:16 loaded at a compact desktop viewport.",
-    caption: "Compact desktop layout · macOS browser preview · 1280 × 800",
+    caption: "Compact desktop layout",
+  },
+  {
+    src: "/docs/screenshots/background-picker-photos.png",
+    alt: "Focused view of the Photos background filter with Golden horizon selected and its local attribution visible.",
+    caption: "Photo backgrounds",
+    width: 1198,
+    height: 680,
   },
 ];
 </script>
@@ -30,7 +37,7 @@ const screenshots = [
       Screenshots
     </h2>
     <p class="mt-4 max-w-3xl text-sm leading-6 text-muted">
-      These images were captured with Playwright from the running development preview. They show real BibleStage screens, not mockups.
+      A look at BibleStage's current screens.
     </p>
 
     <div class="mt-7 grid gap-6">
@@ -44,8 +51,8 @@ const screenshots = [
           :src="screenshot.src"
           :alt="screenshot.alt"
           loading="lazy"
-          width="1440"
-          height="900"
+          :width="screenshot.width ?? 1440"
+          :height="screenshot.height ?? 900"
         />
         <figcaption class="border-t border-border px-4 py-3 text-xs leading-5 text-muted">
           {{ screenshot.caption }}
