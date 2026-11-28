@@ -7,6 +7,7 @@ export interface Translation {
   abbreviation?: string;
   local_abbreviation?: string;
   language?: string;
+  language_tag?: string;
 }
 
 export interface Passage {

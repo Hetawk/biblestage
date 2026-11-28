@@ -8,6 +8,8 @@ import { backgroundPresets } from "../../themes/backgroundPresets";
 defineProps<{
   passage: Passage | null;
   renderedPassage: string;
+  secondaryPassage: Passage | null;
+  renderedSecondaryPassage: string;
 }>();
 
 const fontSize = defineModel<number>("fontSize", { required: true });
@@ -19,7 +21,10 @@ const activeBackground = computed(
 
 <template>
   <section class="overflow-hidden rounded-xl border border-white/10 bg-surface shadow-xl shadow-black/10">
-    <figure class="relative isolate overflow-hidden">
+    <figure
+      class="relative isolate aspect-video min-h-[280px] overflow-hidden"
+      aria-label="Scripture slide preview"
+    >
       <img
         v-if="activeBackground.imageSrc"
         class="absolute inset-0 size-full object-cover"
@@ -31,31 +36,33 @@ const activeBackground = computed(
         class="absolute inset-0"
         :style="{ background: activeBackground.cssBackground }"
       />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/20" />
-      <div class="relative flex min-h-[280px] flex-col justify-between gap-4 p-4 sm:min-h-[320px] sm:p-5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="rounded-full border border-white/20 bg-ink/55 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
-            Audience slide preview
-          </span>
-          <img class="size-8 object-contain drop-shadow" src="/BibleStage-Logo.png" alt="" />
-        </div>
-        <div class="mx-auto max-h-56 w-full overflow-y-auto rounded-xl border border-white/15 bg-ink/95 px-5 py-4 text-center shadow-2xl backdrop-blur-md">
-          <p class="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-light">
-            {{ passage?.reference ?? "Scripture preview" }}
+      <div class="absolute inset-0 bg-black/35" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/40" />
+      <div class="relative flex min-h-[280px] h-full flex-col items-center justify-center overflow-y-auto px-6 py-7 text-center sm:px-10 sm:py-9">
+        <div v-if="passage?.content" class="w-full space-y-4">
+          <p
+            v-if="passage.reference"
+            class="font-mono text-[10px] uppercase tracking-[0.16em] text-white/85"
+          >
+            {{ passage.reference }}
           </p>
           <div
-            v-if="passage?.content"
             class="passage-slide-copy font-display leading-snug text-white"
             :style="{ fontSize: `${fontSize}px` }"
             v-html="renderedPassage"
           />
-          <p v-else class="font-display text-base leading-6 text-white">
-            Enter a passage to see it on this local background.
-          </p>
+          <div
+            v-if="secondaryPassage?.content"
+            class="mx-auto h-px w-20 bg-gold-light/70"
+            role="separator"
+          />
+          <div
+            v-if="secondaryPassage?.content"
+            class="passage-slide-copy font-display leading-snug text-white"
+            :style="{ fontSize: `${fontSize}px` }"
+            v-html="renderedSecondaryPassage"
+          />
         </div>
-        <figcaption class="text-center font-mono text-[9px] uppercase tracking-[0.15em] text-white/90">
-          Offline theme · preview only · not live
-        </figcaption>
       </div>
     </figure>
 

@@ -40,9 +40,14 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
         <PassageLookup
           v-model:reference="reader.reference.value"
           v-model:translation-id="reader.translationId.value"
+          v-model:secondary-language="reader.secondaryLanguage.value"
+          v-model:secondary-translation-id="reader.secondaryTranslationId.value"
           :translations="reader.translations.value"
+          :secondary-translations="reader.secondaryTranslations.value"
           :loading="reader.loading.value"
+          :loading-secondary-translations="reader.loadingSecondaryTranslations.value"
           :error-message="reader.errorMessage.value"
+          :secondary-error-message="reader.secondaryErrorMessage.value"
           :translation-label="reader.translationLabel"
           @submit="reader.loadPassage"
         />
@@ -60,6 +65,8 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
           v-model:font-size="reader.fontSize.value"
           :passage="reader.passage.value"
           :rendered-passage="reader.renderedPassage.value"
+          :secondary-passage="reader.secondaryPassage.value"
+          :rendered-secondary-passage="reader.renderedSecondaryPassage.value"
         />
         <WorkflowPanel />
       </aside>

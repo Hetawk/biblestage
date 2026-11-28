@@ -4,15 +4,27 @@ import type { Translation } from "../../../types/bible";
 
 const reference = defineModel<string>("reference", { required: true });
 const translationId = defineModel<string>("translationId", { required: true });
+const secondaryLanguage = defineModel<string>("secondaryLanguage", { required: true });
+const secondaryTranslationId = defineModel<string>("secondaryTranslationId", { required: true });
 
 const props = defineProps<{
   translations: Translation[];
+  secondaryTranslations: Translation[];
   loading: boolean;
+  loadingSecondaryTranslations: boolean;
   errorMessage: string;
+  secondaryErrorMessage: string;
   translationLabel: (translation: Translation) => string;
 }>();
 
 const emit = defineEmits<{ submit: [] }>();
+const languages = [
+  { code: "fr", label: "French" },
+  { code: "es", label: "Spanish" },
+  { code: "pt", label: "Portuguese" },
+  { code: "de", label: "German" },
+  { code: "sw", label: "Swahili" },
+];
 const hasBSB = computed(() =>
   props.translations.some((translation) => String(translation.id) === "3034"),
 );
@@ -76,6 +88,59 @@ const hasBSB = computed(() =>
         Try <code class="font-mono text-[10px] text-gold-light">JHN.3.16</code> or
         <code class="font-mono text-[10px] text-gold-light">1CO.13.4-7</code>.
       </p>
+
+      <details class="mt-4 border-t border-white/10 pt-3">
+        <summary class="cursor-pointer text-[11px] font-semibold text-subtle hover:text-text">
+          Add a second language
+        </summary>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label class="grid gap-1.5 text-[10px] font-medium text-subtle" for="secondary-language">
+            Language
+            <select
+              id="secondary-language"
+              v-model="secondaryLanguage"
+              class="h-9 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            >
+              <option value="">Off</option>
+              <option v-for="language in languages" :key="language.code" :value="language.code">
+                {{ language.label }}
+              </option>
+            </select>
+          </label>
+          <label
+            v-if="secondaryLanguage"
+            class="grid gap-1.5 text-[10px] font-medium text-subtle"
+            for="secondary-translation"
+          >
+            Translation
+            <select
+              id="secondary-translation"
+              v-model="secondaryTranslationId"
+              class="h-9 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15 disabled:opacity-60"
+              :disabled="loadingSecondaryTranslations || secondaryTranslations.length === 0"
+            >
+              <option v-if="loadingSecondaryTranslations" value="">Loading translations…</option>
+              <option
+                v-for="translation in secondaryTranslations"
+                :key="String(translation.id)"
+                :value="String(translation.id)"
+              >
+                {{ translationLabel(translation) }} ({{ translation.id }})
+              </option>
+            </select>
+          </label>
+        </div>
+        <p
+          v-if="secondaryErrorMessage"
+          class="mt-2 text-[10px] leading-4 text-danger"
+          role="status"
+        >
+          {{ secondaryErrorMessage }}
+        </p>
+        <p class="mt-2 text-[10px] leading-4 text-muted">
+          The selected reference will load in both translations, stacked on the slide.
+        </p>
+      </details>
 
       <div
         v-if="errorMessage"

@@ -24,6 +24,23 @@ describe("Bible API client", () => {
     expect(requestUrl.searchParams.get("language")).toBe("en");
   });
 
+  it("requests translations using the selected language", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify([{ id: 21, abbreviation: "BDS", language_tag: "fr" }]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listTranslations("fr")).resolves.toEqual([
+      { id: 21, abbreviation: "BDS", language_tag: "fr" },
+    ]);
+
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(requestUrl.searchParams.get("language")).toBe("fr");
+  });
+
   it("loads a passage using the selected translation and encoded reference", async () => {
     const passage = { reference: "John 3:16", content: "Passage content" };
     const fetchMock = vi.fn().mockResolvedValue(

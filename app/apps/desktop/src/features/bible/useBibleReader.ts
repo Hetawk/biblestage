@@ -1,20 +1,32 @@
 import DOMPurify from "dompurify";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { fetchPassage, listTranslations } from "../../services/api/bible";
 import type { ApiStatus, Passage, Translation } from "../../types/bible";
 
 export function useBibleReader() {
   const reference = ref("JHN.3.16");
   const translationId = ref("3034");
+  const secondaryLanguage = ref("");
+  const secondaryTranslationId = ref("");
   const fontSize = ref(22);
   const translations = ref<Translation[]>([]);
+  const secondaryTranslations = ref<Translation[]>([]);
   const passage = ref<Passage | null>(null);
+  const secondaryPassage = ref<Passage | null>(null);
   const apiStatus = ref<ApiStatus>("checking");
   const loading = ref(false);
+  const loadingSecondaryTranslations = ref(false);
   const errorMessage = ref("");
+  const secondaryErrorMessage = ref("");
+  let secondaryLanguageRequest = 0;
 
   const renderedPassage = computed(() =>
     passage.value?.content ? DOMPurify.sanitize(passage.value.content) : "",
+  );
+  const renderedSecondaryPassage = computed(() =>
+    secondaryPassage.value?.content
+      ? DOMPurify.sanitize(secondaryPassage.value.content)
+      : "",
   );
 
   function translationLabel(translation: Translation): string {
@@ -33,6 +45,37 @@ export function useBibleReader() {
     }
   }
 
+  watch(secondaryLanguage, async (language) => {
+    const requestId = ++secondaryLanguageRequest;
+    secondaryTranslations.value = [];
+    secondaryTranslationId.value = "";
+    secondaryPassage.value = null;
+    secondaryErrorMessage.value = "";
+    if (!language) return;
+
+    loadingSecondaryTranslations.value = true;
+    try {
+      const translationsForLanguage = await listTranslations(language);
+      if (requestId !== secondaryLanguageRequest) return;
+      secondaryTranslations.value = translationsForLanguage;
+      if (secondaryTranslations.value.length === 0) {
+        secondaryErrorMessage.value = "No translations are available for this language.";
+        return;
+      }
+      secondaryTranslationId.value = String(secondaryTranslations.value[0].id);
+    } catch (error) {
+      if (requestId !== secondaryLanguageRequest) return;
+      secondaryErrorMessage.value = errorMessageFrom(
+        error,
+        "Could not load translations for this language.",
+      );
+    } finally {
+      if (requestId === secondaryLanguageRequest) {
+        loadingSecondaryTranslations.value = false;
+      }
+    }
+  });
+
   async function loadPassage(): Promise<void> {
     const cleanReference = reference.value.trim();
     if (!cleanReference) {
@@ -42,13 +85,32 @@ export function useBibleReader() {
 
     loading.value = true;
     errorMessage.value = "";
+    secondaryErrorMessage.value = "";
     passage.value = null;
+    secondaryPassage.value = null;
     try {
-      passage.value = await fetchPassage(cleanReference, translationId.value);
-      apiStatus.value = "ready";
-    } catch (error) {
-      errorMessage.value = errorMessageFrom(error, "Could not load passage");
-      if (error instanceof TypeError) apiStatus.value = "offline";
+      try {
+        passage.value = await fetchPassage(cleanReference, translationId.value);
+        apiStatus.value = "ready";
+      } catch (error) {
+        errorMessage.value = errorMessageFrom(error, "Could not load passage");
+        if (error instanceof TypeError) apiStatus.value = "offline";
+        return;
+      }
+
+      if (secondaryTranslationId.value) {
+        try {
+          secondaryPassage.value = await fetchPassage(
+            cleanReference,
+            secondaryTranslationId.value,
+          );
+        } catch (error) {
+          secondaryErrorMessage.value = errorMessageFrom(
+            error,
+            "Could not load the second translation.",
+          );
+        }
+      }
     } finally {
       loading.value = false;
     }
@@ -56,7 +118,9 @@ export function useBibleReader() {
 
   function clearPassage(): void {
     passage.value = null;
+    secondaryPassage.value = null;
     errorMessage.value = "";
+    secondaryErrorMessage.value = "";
   }
 
   onMounted(loadTranslations);
@@ -71,9 +135,16 @@ export function useBibleReader() {
     passage,
     reference,
     renderedPassage,
+    renderedSecondaryPassage,
+    secondaryErrorMessage,
+    secondaryLanguage,
+    secondaryPassage,
+    secondaryTranslationId,
+    secondaryTranslations,
     translationId,
     translationLabel,
     translations,
+    loadingSecondaryTranslations,
   };
 }
 

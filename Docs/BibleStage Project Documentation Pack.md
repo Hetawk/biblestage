@@ -137,7 +137,7 @@ This SRS defines what the system must do. "Shall" means mandatory. Each requirem
 | FR-BIB-02 | Quick reference entry with autocomplete and abbreviations (for example `jn 3:16-18`, `1co13`). | MVP |
 | FR-BIB-03 | Previous/next verse and chapter navigation with one key. | MVP |
 | FR-BIB-04 | Switch the active translation without restarting. | MVP |
-| FR-BIB-05 | Show 2 to 4 translations side by side (parallel layout), with synchronized navigation. | MVP |
+| FR-BIB-05 | Show 2 to 4 translations in a side-by-side or stacked parallel layout, with synchronized reference navigation. | MVP |
 | FR-BIB-06 | Local full-text search (words, phrases, within a book or testament) across installed packages using an offline index. | MVP |
 | FR-BIB-07 | Open any search result in the reader or send it straight to the preview. | MVP |
 | FR-BIB-08 | Versification handling so verse numbers map correctly between translations that differ. | P1 |
