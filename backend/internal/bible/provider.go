@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"sort"
 	"strings"
 
 	"biblestage/backend/internal/publicdomain"
@@ -52,6 +53,11 @@ func (p *Provider) ListTranslations(ctx context.Context, language string) (json.
 			supplementalList = append(supplementalList, translation)
 		}
 	}
+	if isEnglish(language) {
+		sort.SliceStable(supplementalList, func(i, j int) bool {
+			return translationRank(supplementalList[i]) < translationRank(supplementalList[j])
+		})
+	}
 	return json.Marshal(supplementalList)
 }
 
@@ -79,4 +85,52 @@ func translationID(translation json.RawMessage) string {
 		return id
 	}
 	return string(item.ID)
+}
+
+var preferredEnglishOrder = map[string]int{
+	"KJV": 0,
+	"ESV": 1,
+	"NIV": 2,
+	"NLT": 3,
+	"BSB": 4,
+}
+
+func translationRank(translation json.RawMessage) int {
+	var item struct {
+		ID                json.RawMessage `json:"id"`
+		Abbreviation      string          `json:"abbreviation"`
+		LocalAbbreviation string          `json:"local_abbreviation"`
+		Title             string          `json:"title"`
+		LocalTitle        string          `json:"local_title"`
+	}
+	if err := json.Unmarshal(translation, &item); err != nil {
+		return len(preferredEnglishOrder) + 1
+	}
+
+	for _, identifier := range []string{
+		item.LocalAbbreviation,
+		item.Abbreviation,
+		translationID(translation),
+	} {
+		if rank, ok := preferredEnglishOrder[strings.ToUpper(strings.TrimSpace(identifier))]; ok {
+			return rank
+		}
+	}
+
+	title := strings.ToLower(item.LocalTitle + " " + item.Title)
+	for _, preferredTitle := range []struct {
+		abbreviation string
+		name         string
+	}{
+		{abbreviation: "KJV", name: "king james version"},
+		{abbreviation: "ESV", name: "english standard version"},
+		{abbreviation: "NIV", name: "new international version"},
+		{abbreviation: "NLT", name: "new living translation"},
+		{abbreviation: "BSB", name: "berean standard bible"},
+	} {
+		if strings.Contains(title, preferredTitle.name) {
+			return preferredEnglishOrder[preferredTitle.abbreviation]
+		}
+	}
+	return len(preferredEnglishOrder) + 1
 }

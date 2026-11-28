@@ -93,6 +93,7 @@ We will re-read the official operation page while writing document 08 and tick o
 The goal of letting users download NIV, KJV, NLT, ESV and others and switch freely is **achievable in the architecture**, but the *content* depends on licences:
 
 - **Candidates for offline use:** KJV, WEB, ASV, BSB and other public-domain or openly licensed texts. Verify the exact edition, source terms, territory and redistribution rights before bundling; API availability alone does not grant distribution rights.
+- **Preferred English catalogue order when available:** KJV, ESV, NIV, NLT, BSB, then remaining available translations in provider order. This is a display preference, not a licence grant: do not show ESV, NIV, NLT, or any other unavailable or unauthorized version as accessible.
 - **Copyrighted (NIV, NLT, ESV, NKJV, NASB, CSB and similar):** require a publisher licence or an authorised distributor agreement before we can ship an offline package. Until then they appear in the catalogue as **Online only** (if the provider API grants access) or **Licence required**.
 - **Alternative path:** let users import a package they legitimately own (for example from Bible software they have purchased) through a validated import, where the publisher's terms allow it.
 
@@ -208,6 +209,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-THM-07 | Choose a bundled image/vector background or a non-image solid/gradient background independently of scripture typography. | MVP |
 | FR-THM-08 | Preview background and typography changes together; retain readable white scripture with a dark overlay or backing surface. | MVP |
 | FR-LIB-11 | Filter the Bible library by language and installation status; allow a local display-name override without changing provider metadata. | P1 |
+| FR-LIB-12 | Order available English translations KJV, ESV, NIV, NLT, BSB, then retain provider order for other entries; never add an unavailable version just to fill the preferred order. | MVP |
 | FR-SNG-01 | Song library: title, author, copyright, CCLI number (optional), sections (verse, chorus, bridge, tag), arrangement order, multi-language lyrics. | P1 |
 | FR-SNG-02 | Quick song search and lyric auto-split into slides. | P1 |
 | FR-SVC-01 | Service programmes made of ordered items (scripture, song, announcement, media, note); reusable templates. | MVP (scripture only), P1 (all types) |

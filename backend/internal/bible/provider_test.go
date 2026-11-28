@@ -38,6 +38,28 @@ func TestListTranslationsPutsKJVFirst(t *testing.T) {
 	}
 }
 
+func TestListTranslationsUsesPreferredEnglishOrderWhenAvailable(t *testing.T) {
+	provider := NewProvider(
+		testSource{translations: json.RawMessage(`[
+			{"id":3034,"abbreviation":"BSB"},
+			{"id":1254,"title":"New Living Translation"},
+			{"id":111,"abbreviation":"NIV"},
+			{"id":1,"abbreviation":"WEB"},
+			{"id":123,"abbreviation":"ESV"}
+		]`)},
+		testSource{translations: json.RawMessage(`[{"id":"bibleapi:kjv","abbreviation":"KJV"}]`)},
+	)
+
+	got, err := provider.ListTranslations(context.Background(), "en")
+	if err != nil {
+		t.Fatalf("ListTranslations() error = %v", err)
+	}
+	want := `[{"id":"bibleapi:kjv","abbreviation":"KJV"},{"id":123,"abbreviation":"ESV"},{"id":111,"abbreviation":"NIV"},{"id":1254,"title":"New Living Translation"},{"id":3034,"abbreviation":"BSB"},{"id":1,"abbreviation":"WEB"}]`
+	if string(got) != want {
+		t.Fatalf("translations = %s, want %s", got, want)
+	}
+}
+
 func TestListTranslationsFallsBackToKJVWhenYouVersionIsUnavailable(t *testing.T) {
 	provider := NewProvider(
 		testSource{err: errors.New("YouVersion unavailable")},
