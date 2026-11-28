@@ -5,8 +5,10 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -33,13 +35,13 @@ func main() {
 	pool, err := pgxpool.New(ctx, databaseURL)
 	if err != nil {
 		cancel()
-		slog.Error("could not configure PostgreSQL connection; check DATABASE_URL")
+		slog.Error("could not configure PostgreSQL connection", "error", redactDatabaseError(err, databaseURL))
 		os.Exit(1)
 	}
 	if err := pool.Ping(ctx); err != nil {
 		pool.Close()
 		cancel()
-		slog.Error("could not connect to PostgreSQL; check database availability and DATABASE_URL")
+		slog.Error("could not connect to PostgreSQL", "error", redactDatabaseError(err, databaseURL))
 		os.Exit(1)
 	}
 	cancel()
@@ -96,4 +98,27 @@ func envOrDefault(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func redactDatabaseError(err error, databaseURL string) string {
+	message := err.Error()
+	if databaseURL == "" {
+		return message
+	}
+
+	message = strings.ReplaceAll(message, databaseURL, "[redacted DATABASE_URL]")
+	parsed, parseErr := url.Parse(databaseURL)
+	if parseErr != nil || parsed.User == nil {
+		return message
+	}
+
+	if credentials := parsed.User.String(); credentials != "" {
+		message = strings.ReplaceAll(message, credentials, "[redacted credentials]")
+	}
+	if password, ok := parsed.User.Password(); ok && password != "" {
+		for _, candidate := range []string{password, url.QueryEscape(password), url.PathEscape(password)} {
+			message = strings.ReplaceAll(message, candidate, "[redacted]")
+		}
+	}
+	return message
 }
