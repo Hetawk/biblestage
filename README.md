@@ -20,6 +20,7 @@ preview it, and present it live.
 - Preview passages, adjust text size, and choose built-in presentation
   backgrounds.
 - Project Scripture in a separate audience window and navigate passages live.
+- Use Focus mode to hide navigation while staying in the same app window.
 - Read offline with a licensed Bible package installed on the device.
 
 ## Available for
@@ -40,3 +41,11 @@ Installers and SHA-256 checksums are published on the
 BibleStage is free to use and share under the
 [BibleStage Free Use and No-Resale License](LICENSE). Resale and paid access
 are not permitted.
+
+## Support BibleStage
+
+If BibleStage has been a blessing to you, help others discover it:
+
+- [Star BibleStage on GitHub](https://github.com/Hetawk/biblestage).
+- [Visit EKD Digital](https://ekddigital.com), the company behind BibleStage.
+- For sponsorship or patronage enquiries, [contact EKD Digital](https://ekddigital.com/contact).

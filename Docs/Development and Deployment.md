@@ -114,6 +114,8 @@ show a security prompt during installation.
 - Preserve the original artwork aspect ratio. The desktop UI uses its
   optimized PNG copy, while Tauri packages platform-sized native icons
   separately.
+- Keep Focus mode within the current app window; it is a layout change, not a
+  native full-screen request.
 - Keep Scripture readable and adjustable. Backgrounds and gradients must work
   locally and maintain strong text contrast.
 - The repository license covers project code and documentation owned by EKD

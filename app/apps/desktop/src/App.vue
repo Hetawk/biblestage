@@ -12,7 +12,6 @@ const isProjectionWindow = new URLSearchParams(window.location.search).get("wind
 const currentSection = ref("Bible");
 const sidebarCollapsed = ref(true);
 const focusMode = ref(false);
-const focusModeError = ref("");
 const apiStatus = ref<ApiStatus>("checking");
 const workspaceMessage = computed(
   () => `${currentSection.value} workspace is part of the BibleStage roadmap.`,
@@ -22,53 +21,20 @@ function selectSection(section: string): void {
   currentSection.value = section;
 }
 
-function handleFullscreenChange(): void {
-  if (!document.fullscreenElement && focusMode.value) {
-    focusMode.value = false;
-    focusModeError.value = "";
-  }
-}
-
 function handleFocusModeKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape" && focusMode.value) {
-    void toggleFocusMode();
+    focusMode.value = false;
   }
 }
 
-async function toggleFocusMode(): Promise<void> {
-  focusModeError.value = "";
-  if (focusMode.value) {
-    focusMode.value = false;
-    if (document.fullscreenElement) {
-      try {
-        await document.exitFullscreen();
-      } catch (error) {
-        focusModeError.value = error instanceof Error ? error.message : "Could not exit full-screen mode.";
-      }
-    }
-    return;
-  }
-
-  focusMode.value = true;
-  if (!document.fullscreenEnabled) {
-    focusModeError.value = "Full-screen is unavailable in this browser; focus layout remains active.";
-    return;
-  }
-  try {
-    await document.documentElement.requestFullscreen();
-  } catch (error) {
-    focusModeError.value = error instanceof Error
-      ? `Full-screen could not start: ${error.message}`
-      : "Full-screen could not start; focus layout remains active.";
-  }
+function toggleFocusMode(): void {
+  focusMode.value = !focusMode.value;
 }
 
 onMounted(() => {
-  document.addEventListener("fullscreenchange", handleFullscreenChange);
   document.addEventListener("keydown", handleFocusModeKeydown);
 });
 onBeforeUnmount(() => {
-  document.removeEventListener("fullscreenchange", handleFullscreenChange);
   document.removeEventListener("keydown", handleFocusModeKeydown);
 });
 </script>
@@ -134,12 +100,5 @@ onBeforeUnmount(() => {
     >
       Exit focus
     </button>
-    <p
-      v-if="focusModeError"
-      class="fixed bottom-4 left-4 z-50 max-w-md rounded-lg border border-gold/30 bg-surface px-4 py-3 text-xs text-text shadow-xl"
-      role="status"
-    >
-      {{ focusModeError }}
-    </p>
   </div>
 </template>
