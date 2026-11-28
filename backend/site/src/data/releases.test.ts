@@ -22,11 +22,22 @@ describe("public release catalogue", () => {
     const catalog = getPublicReleaseCatalog(releases);
 
     expect(catalog.issues).toEqual([]);
+    expect(catalog.releases.map((release) => release.version)).toEqual(["0.1.2", "0.1.0"]);
     expect(catalog.artifacts.map((artifact) => artifact.fileName).sort()).toEqual([
+      "BibleStage_0.1.2_aarch64.AppImage",
+      "BibleStage_0.1.2_aarch64.dmg",
+      "BibleStage_0.1.2_x64-setup.exe",
+      "BibleStage_0.1.2_x64.AppImage",
+      "BibleStage_0.1.2_x64.dmg",
       "BibleStage_0.1.0_aarch64.dmg",
       "BibleStage_0.1.0_x64-setup.exe",
       "BibleStage_0.1.0_x64.dmg",
-    ]);
+    ].sort());
+    expect(
+      catalog.releases[0]?.artifacts
+        .filter((artifact) => artifact.platform === "Linux")
+        .map((artifact) => artifact.architecture),
+    ).toEqual(["x64", "aarch64"]);
   });
 
   it("keeps draft releases out of public downloads", () => {

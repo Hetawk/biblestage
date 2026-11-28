@@ -35,6 +35,53 @@ export interface PublicReleaseCatalog {
 
 export const releases: ProductRelease[] = [
   {
+    version: "0.1.2",
+    releasedAt: "2026-11-28T17:34:44Z",
+    status: "published",
+    artifacts: [
+      {
+        platform: "macOS",
+        architecture: "aarch64",
+        fileName: "BibleStage_0.1.2_aarch64.dmg",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.2/BibleStage_0.1.2_aarch64.dmg",
+        sha256: "1d650bff5f5214ee5acba196d5434d60967695f07fe7f950f8134aaea970d8fd",
+        sizeBytes: 12418708,
+      },
+      {
+        platform: "macOS",
+        architecture: "x86_64",
+        fileName: "BibleStage_0.1.2_x64.dmg",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.2/BibleStage_0.1.2_x64.dmg",
+        sha256: "1951f67b0377257e2eff9cca3fad3b740a643b60687c62007ff4e936f50e68f6",
+        sizeBytes: 12969797,
+      },
+      {
+        platform: "Windows",
+        architecture: "x64",
+        fileName: "BibleStage_0.1.2_x64-setup.exe",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.2/BibleStage_0.1.2_x64-setup.exe",
+        sha256: "2a5bf687439f885062309f9fbbb785c3fa95cd9804f8bb68d7e19f599b8db6a4",
+        sizeBytes: 9829087,
+      },
+      {
+        platform: "Linux",
+        architecture: "x64",
+        fileName: "BibleStage_0.1.2_x64.AppImage",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.2/BibleStage_0.1.2_x64.AppImage",
+        sha256: "52bfdf7879243c570d3494bd142a3945e4feae4fd8758c35f177cc8927cd4aad",
+        sizeBytes: 89643512,
+      },
+      {
+        platform: "Linux",
+        architecture: "aarch64",
+        fileName: "BibleStage_0.1.2_aarch64.AppImage",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.2/BibleStage_0.1.2_aarch64.AppImage",
+        sha256: "151a8cdece3df6510f0d1bf255bec55ec026492bf9e5bd14708be72395beeda3",
+        sizeBytes: 87198216,
+      },
+    ],
+  },
+  {
     version: "0.1.0",
     releasedAt: "2026-11-28T16:21:56Z",
     status: "published",

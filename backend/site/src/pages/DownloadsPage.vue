@@ -17,7 +17,8 @@ interface NavigatorWithArchitectureHints extends Navigator {
 const catalog = computed(() => getPublicReleaseCatalog(releases));
 const latestRelease = computed(() => catalog.value.releases[0] ?? null);
 const detectedPlatform = ref<DownloadPlatform | null>(null);
-const detectedArchitecture = ref<DownloadArchitecture | null>(null);
+const detectedMacArchitecture = ref<DownloadArchitecture | null>(null);
+const detectedLinuxArchitecture = ref<DownloadArchitecture | null>(null);
 const selectedPlatform = ref<DownloadPlatform | null>(null);
 const selectedMacArchitecture = ref<DownloadArchitecture>("arm64");
 const selectedLinuxArchitecture = ref<DownloadArchitecture>("x64");
@@ -63,9 +64,11 @@ onMounted(() => {
   }
 
   void detectDownloadArchitecture(navigatorWithHints.userAgentData).then((architecture) => {
-    detectedArchitecture.value = architecture;
-    if (architecture) {
+    if (architecture && detectedPlatform.value === "macOS") {
+      detectedMacArchitecture.value = architecture;
       selectedMacArchitecture.value = architecture;
+    } else if (architecture && detectedPlatform.value === "Linux") {
+      detectedLinuxArchitecture.value = architecture;
       selectedLinuxArchitecture.value = architecture;
     }
   });
@@ -82,7 +85,7 @@ function matchesArchitecture(
 }
 
 function formatSize(sizeBytes: number): string {
-  return `${(sizeBytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${(sizeBytes / 1_000_000).toFixed(1)} MB`;
 }
 
 function formatReleaseDate(releasedAt: string): string {
@@ -255,7 +258,7 @@ function downloadTargetLabel(): string {
               <span class="block text-sm font-semibold">Apple Silicon</span>
               <span class="mt-1 block text-xs text-muted">M-series chips</span>
               <span
-                v-if="detectedArchitecture === 'arm64'"
+                v-if="detectedMacArchitecture === 'arm64'"
                 class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
               >
                 Detected
@@ -273,14 +276,14 @@ function downloadTargetLabel(): string {
               <span class="block text-sm font-semibold">Intel</span>
               <span class="mt-1 block text-xs text-muted">Intel processors</span>
               <span
-                v-if="detectedArchitecture === 'x64'"
+                v-if="detectedMacArchitecture === 'x64'"
                 class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
               >
                 Detected
               </span>
             </button>
           </div>
-          <p v-if="!detectedArchitecture" class="mt-2 text-xs leading-5 text-muted">
+          <p v-if="!detectedMacArchitecture" class="mt-2 text-xs leading-5 text-muted">
             Not sure? On your Mac, open Apple menu → About This Mac to check whether it has an Apple or Intel chip.
           </p>
         </div>
@@ -302,7 +305,7 @@ function downloadTargetLabel(): string {
               <span class="block text-sm font-semibold">x64</span>
               <span class="mt-1 block text-xs text-muted">Most desktop PCs</span>
               <span
-                v-if="detectedArchitecture === 'x64'"
+                v-if="detectedLinuxArchitecture === 'x64'"
                 class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
               >
                 Detected
@@ -320,14 +323,14 @@ function downloadTargetLabel(): string {
               <span class="block text-sm font-semibold">ARM64</span>
               <span class="mt-1 block text-xs text-muted">64-bit ARM devices</span>
               <span
-                v-if="detectedArchitecture === 'arm64'"
+                v-if="detectedLinuxArchitecture === 'arm64'"
                 class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
               >
                 Detected
               </span>
             </button>
           </div>
-          <p v-if="!detectedArchitecture" class="mt-2 text-xs leading-5 text-muted">
+          <p v-if="!detectedLinuxArchitecture" class="mt-2 text-xs leading-5 text-muted">
             Choose the processor architecture used by your Linux device.
           </p>
         </div>
@@ -349,6 +352,12 @@ function downloadTargetLabel(): string {
             Download for {{ downloadTargetLabel() }}
             <span aria-hidden="true">↓</span>
           </a>
+          <p
+            v-if="selectedPlatform === 'macOS' || selectedPlatform === 'Windows'"
+            class="mt-3 text-xs leading-5 text-muted"
+          >
+            These installers are not yet platform-signed, so macOS or Windows may show a security warning.
+          </p>
           <p v-if="selectedPlatform === 'Linux'" class="mt-3 text-xs leading-5 text-muted">
             Make the downloaded AppImage executable before opening it. Signed in-app updates are supported.
           </p>
