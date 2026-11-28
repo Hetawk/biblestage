@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"strings"
@@ -105,6 +106,7 @@ func writeProviderError(w http.ResponseWriter, err error) {
 	case errors.Is(err, youversion.ErrAccessDenied):
 		writeError(w, http.StatusForbidden, "license_forbidden", "YouVersion access is not available for this translation")
 	default:
+		slog.Error("YouVersion provider request failed", "error", err.Error())
 		writeError(w, http.StatusBadGateway, "provider_error", "YouVersion request failed")
 	}
 }
