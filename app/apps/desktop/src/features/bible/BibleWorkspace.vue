@@ -31,7 +31,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
           class="size-1.5 rounded-full"
           :class="reader.apiStatus.value === 'ready' ? 'bg-green' : 'bg-gold'"
         />
-        {{ reader.apiStatus.value === "ready" ? "YVP API available" : reader.apiStatus.value === "checking" ? "Checking API" : "Waiting for API" }}
+        {{ reader.apiStatus.value === "ready" ? "Bible API available" : reader.apiStatus.value === "checking" ? "Checking API" : "Waiting for API" }}
       </div>
     </section>
 
@@ -55,7 +55,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
           v-model:font-size="reader.fontSize.value"
           :passage="reader.passage.value"
           :rendered-passage="reader.renderedPassage.value"
-          :translation-id="reader.translationId.value"
+          :translation-label="reader.currentTranslationLabel.value"
           @clear="reader.clearPassage"
         />
       </section>
@@ -74,7 +74,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
 
     <footer class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-[10px] text-muted">
       <span class="font-mono tracking-wider">BUILD 0.1.0</span>
-      <span>Passage availability depends on YouVersion permissions and translation licensing.</span>
+      <span>Passage availability depends on provider access, licensing, and network availability.</span>
     </footer>
   </div>
 </template>

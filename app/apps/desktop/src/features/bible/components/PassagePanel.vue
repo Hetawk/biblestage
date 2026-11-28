@@ -5,7 +5,7 @@ import type { Passage } from "../../../types/bible";
 defineProps<{
   passage: Passage | null;
   renderedPassage: string;
-  translationId: string;
+  translationLabel: string;
 }>();
 
 const emit = defineEmits<{ clear: [] }>();
@@ -20,7 +20,7 @@ const fontSize = defineModel<number>("fontSize", { required: true });
           {{ passage?.reference ?? "Your passage will appear here" }}
         </span>
         <span v-if="passage" class="rounded border border-gold/25 bg-gold/10 px-2 py-1 font-mono text-[9px] text-gold-light">
-          {{ translationId }}
+          {{ translationLabel }}
         </span>
         <button
           v-if="passage"

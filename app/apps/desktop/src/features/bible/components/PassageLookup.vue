@@ -25,8 +25,8 @@ const languages = [
   { code: "de", label: "German" },
   { code: "sw", label: "Swahili" },
 ];
-const hasBSB = computed(() =>
-  props.translations.some((translation) => String(translation.id) === "3034"),
+const hasKJV = computed(() =>
+  props.translations.some((translation) => String(translation.id) === "bibleapi:kjv"),
 );
 </script>
 
@@ -74,13 +74,13 @@ const hasBSB = computed(() =>
           v-model="translationId"
           class="h-10 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none transition focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
         >
-          <option v-if="!hasBSB" value="3034">BSB · Berean Standard Bible (3034)</option>
+          <option v-if="!hasKJV" value="bibleapi:kjv">KJV · King James Version</option>
           <option
             v-for="translation in translations"
             :key="String(translation.id)"
             :value="String(translation.id)"
           >
-            {{ translationLabel(translation) }} ({{ translation.id }})
+            {{ translationLabel(translation) }}
           </option>
         </select>
       </div>
@@ -125,7 +125,7 @@ const hasBSB = computed(() =>
                 :key="String(translation.id)"
                 :value="String(translation.id)"
               >
-                {{ translationLabel(translation) }} ({{ translation.id }})
+                {{ translationLabel(translation) }}
               </option>
             </select>
           </label>

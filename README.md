@@ -1,8 +1,13 @@
 # BibleStage
 
-BibleStage is a free-to-use, open-source Bible presentation app in development
-under the MIT License. It has no paid tiers or subscriptions; MIT allows
-commercial reuse and redistribution.
+BibleStage is a free-to-use, source-available Bible presentation app in
+development under the BibleStage Free Use and No-Resale License. You may use,
+modify, and share the software for free, including within a business, but you
+may not sell it or charge for access to it.
+
+Because this license restricts resale and paid access, it is not an
+OSI-approved open-source license. The custom terms should receive legal review
+before public release.
 The initial stack is a modular Vue 3/TypeScript desktop app styled with Tailwind,
 a Go backend, local SQLite for offline desktop data, and PostgreSQL for cloud
 services. PostgreSQL remains on the existing VPS; Vercel hosts the API only,
@@ -12,9 +17,11 @@ not the database. The production backend origin is
 ## Development
 
 The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
-`YOUVERSION_API_URL`, `API_ADDR` and Vercel's `PORT` from the process
-environment. For local development it also loads `bible/.env` without printing
-its values.
+`YOUVERSION_API_URL`, `BIBLE_PUBLIC_DOMAIN_API_URL`, `API_ADDR` and Vercel's
+`PORT` from the process environment. `BIBLE_PUBLIC_DOMAIN_API_URL` defaults to
+`https://bible-api.com`; the KJV default currently requires network access and
+is not yet bundled as an offline package. For local development the API also
+loads `bible/.env` without printing its values.
 
 Start the API:
 
@@ -72,8 +79,9 @@ being built in later steps.
 - Keep scripture large and adjustable; background and CSS-gradient theme
   choices must remain local/offline and maintain strong text contrast.
 - Presentation content and bundled background assets must remain usable offline.
-- The repository's MIT `LICENSE` covers project code, not Bible text or
-  third-party media; verify those licences separately.
+- The repository's `LICENSE` covers project code and documentation owned by
+  EKD Digital, not Bible text or third-party components/media; verify those
+  licences separately.
 
 The requirements and architecture source of truth is
 [`Docs/BibleStage Project Documentation Pack.md`](./Docs/BibleStage%20Project%20Documentation%20Pack.md).

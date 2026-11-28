@@ -16,6 +16,8 @@ import (
 	"github.com/joho/godotenv"
 
 	"biblestage/backend/internal/api"
+	"biblestage/backend/internal/bible"
+	"biblestage/backend/internal/publicdomain"
 	"biblestage/backend/internal/youversion"
 )
 
@@ -56,11 +58,16 @@ func main() {
 		}
 	}
 
-	handler := api.New(pool, youversion.NewClient(
+	youVersionClient := youversion.NewClient(
 		envOrDefault("YOUVERSION_API_URL", "https://api.youversion.com/v1"),
 		os.Getenv("YOUVERSION_API_KEY"),
 		nil,
-	))
+	)
+	publicDomainClient := publicdomain.NewClient(
+		envOrDefault("BIBLE_PUBLIC_DOMAIN_API_URL", "https://bible-api.com"),
+		nil,
+	)
+	handler := api.New(pool, bible.NewProvider(youVersionClient, publicDomainClient))
 	server := &http.Server{
 		Addr:              addr,
 		Handler:           handler,

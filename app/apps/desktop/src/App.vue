@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import AppHeader from "./components/AppHeader.vue";
 import AppSidebar from "./components/AppSidebar.vue";
+import AboutView from "./features/about/AboutView.vue";
 import BibleWorkspace from "./features/bible/BibleWorkspace.vue";
 import type { ApiStatus } from "./types/bible";
 
@@ -28,6 +29,7 @@ function selectSection(section: string): void {
           v-if="currentSection === 'Bible'"
           @status-change="apiStatus = $event"
         />
+        <AboutView v-else-if="currentSection === 'About'" />
         <section
           v-else
           class="mx-auto mt-16 max-w-xl rounded-2xl border border-white/10 bg-surface p-8 text-center shadow-2xl shadow-black/10"

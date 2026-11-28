@@ -13,11 +13,12 @@ const navItems = [
   { label: "Themes", icon: "◈" },
   { label: "Bible Library", icon: "▥" },
   { label: "History", icon: "↺" },
+  { label: "About", icon: "ⓘ" },
 ];
 </script>
 
 <template>
-  <aside class="flex w-[68px] shrink-0 flex-col border-r border-white/10 bg-[#211e1a] px-2 py-4 sm:w-[78px] sm:px-3 md:w-[220px] md:px-4 xl:w-64">
+  <aside class="sticky top-0 flex h-screen w-[68px] shrink-0 flex-col self-start overflow-y-auto border-r border-white/10 bg-[#211e1a] px-2 py-4 sm:w-[78px] sm:px-3 md:w-[220px] md:px-4 xl:w-64">
     <a
       class="flex h-11 items-center justify-center gap-2.5 rounded-lg px-1 text-text no-underline md:justify-start md:px-2"
       href="#"

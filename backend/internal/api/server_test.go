@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"biblestage/backend/internal/publicdomain"
 	"biblestage/backend/internal/youversion"
 )
 
@@ -30,6 +31,16 @@ func (p testBibleProvider) ListTranslations(context.Context, string) (json.RawMe
 }
 
 func (p testBibleProvider) GetPassage(context.Context, string, string) (json.RawMessage, error) {
+	return p.passage, p.err
+}
+
+type passageTrackingProvider struct {
+	testBibleProvider
+	translationID string
+}
+
+func (p *passageTrackingProvider) GetPassage(_ context.Context, translationID, _ string) (json.RawMessage, error) {
+	p.translationID = translationID
 	return p.passage, p.err
 }
 
@@ -63,6 +74,55 @@ func TestPassageValidatesReferenceAndDoesNotFallbackTranslation(t *testing.T) {
 	handler.ServeHTTP(response, request)
 	if response.Code != http.StatusForbidden {
 		t.Fatalf("forbidden translation status = %d, want %d", response.Code, http.StatusForbidden)
+	}
+}
+
+func TestPassageDefaultsToKJVAndAcceptsItsProviderID(t *testing.T) {
+	provider := &passageTrackingProvider{
+		testBibleProvider: testBibleProvider{
+			passage: json.RawMessage(`{"reference":"John 3:16","content":"KJV text"}`),
+		},
+	}
+	handler := New(testDatabase{}, provider)
+
+	for _, path := range []string{
+		"/api/v1/bible/passages/JHN.3.16",
+		"/api/v1/bible/passages/JHN.3.16?translationId=bibleapi%3Akjv",
+	} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != http.StatusOK {
+			t.Fatalf("GET %s status = %d, want %d", path, response.Code, http.StatusOK)
+		}
+		if provider.translationID != publicdomain.KJVTranslationID {
+			t.Fatalf("translation ID = %q, want KJV provider ID", provider.translationID)
+		}
+	}
+
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(
+		http.MethodGet,
+		"/api/v1/bible/passages/JHN.3.16?translationId=unexpected",
+		nil,
+	))
+	if response.Code != http.StatusBadRequest {
+		t.Fatalf("unsupported translation status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+}
+
+func TestPublicDomainPassageNotFoundMapsToNotFound(t *testing.T) {
+	provider := testBibleProvider{err: publicdomain.ErrNotFound}
+	handler := New(testDatabase{}, provider)
+	response := httptest.NewRecorder()
+
+	handler.ServeHTTP(response, httptest.NewRequest(
+		http.MethodGet,
+		"/api/v1/bible/passages/JHN.3.16?translationId=bibleapi%3Akjv",
+		nil,
+	))
+
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusNotFound)
 	}
 }
 

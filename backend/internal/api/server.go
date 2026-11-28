@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"biblestage/backend/internal/publicdomain"
 	"biblestage/backend/internal/youversion"
 )
 
@@ -76,10 +77,10 @@ func (s *Server) translations(w http.ResponseWriter, r *http.Request) {
 func (s *Server) passage(w http.ResponseWriter, r *http.Request) {
 	translationID := r.URL.Query().Get("translationId")
 	if translationID == "" {
-		translationID = "3034"
+		translationID = publicdomain.KJVTranslationID
 	}
-	if !translationPattern.MatchString(translationID) {
-		writeError(w, http.StatusBadRequest, "invalid_translation", "translationId must be a numeric YouVersion Bible ID")
+	if !translationPattern.MatchString(translationID) && translationID != publicdomain.KJVTranslationID {
+		writeError(w, http.StatusBadRequest, "invalid_translation", "translationId must be a supported provider ID")
 		return
 	}
 
@@ -105,9 +106,11 @@ func writeProviderError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusNotFound, "passage_not_found", "YouVersion did not find this Bible resource")
 	case errors.Is(err, youversion.ErrAccessDenied):
 		writeError(w, http.StatusForbidden, "license_forbidden", "YouVersion access is not available for this translation")
+	case errors.Is(err, publicdomain.ErrNotFound):
+		writeError(w, http.StatusNotFound, "passage_not_found", "Public-domain provider did not find this passage")
 	default:
-		slog.Error("YouVersion provider request failed", "error", err.Error())
-		writeError(w, http.StatusBadGateway, "provider_error", "YouVersion request failed")
+		slog.Error("Bible provider request failed", "error", err.Error())
+		writeError(w, http.StatusBadGateway, "provider_error", "Bible provider request failed")
 	}
 }
 

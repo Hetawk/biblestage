@@ -2,10 +2,11 @@ import DOMPurify from "dompurify";
 import { computed, onMounted, ref, watch } from "vue";
 import { fetchPassage, listTranslations } from "../../services/api/bible";
 import type { ApiStatus, Passage, Translation } from "../../types/bible";
+import { fitSlideFontSize } from "./slideTypography";
 
 export function useBibleReader() {
   const reference = ref("JHN.3.16");
-  const translationId = ref("3034");
+  const translationId = ref("bibleapi:kjv");
   const secondaryLanguage = ref("");
   const secondaryTranslationId = ref("");
   const fontSize = ref(22);
@@ -28,12 +29,25 @@ export function useBibleReader() {
       ? DOMPurify.sanitize(secondaryPassage.value.content)
       : "",
   );
+  const currentTranslationLabel = computed(() => {
+    const translation = translations.value.find(
+      (item) => String(item.id) === translationId.value,
+    );
+    return translation?.local_abbreviation
+      ?? translation?.abbreviation
+      ?? (translationId.value === "bibleapi:kjv" ? "KJV" : translationId.value);
+  });
 
   function translationLabel(translation: Translation): string {
     const abbreviation = translation.local_abbreviation ?? translation.abbreviation ?? "";
     const title = translation.local_title ?? translation.title ?? "Bible";
     return abbreviation ? `${abbreviation} · ${title}` : title;
   }
+
+  watch([passage, secondaryPassage], ([primary, secondary]) => {
+    if (!primary?.content) return;
+    fontSize.value = fitSlideFontSize([primary.content, secondary?.content]);
+  });
 
   async function loadTranslations(): Promise<void> {
     try {
@@ -128,6 +142,7 @@ export function useBibleReader() {
   return {
     apiStatus,
     clearPassage,
+    currentTranslationLabel,
     errorMessage,
     fontSize,
     loadPassage,

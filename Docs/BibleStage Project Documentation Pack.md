@@ -68,7 +68,7 @@ We will re-read the official operation page while writing document 08 and tick o
 
 **Out of scope for now:** a full web version with live projection, mobile apps, video editing.
 
-**Project policy:** BibleStage is free to use and open source under the MIT License. There are no paid tiers or subscriptions. MIT permits commercial reuse and redistribution by others; BibleStage does not restrict downstream commercial use.
+**Project policy:** BibleStage is free to use, modify, and share under its custom Free Use and No-Resale License. Users may use the software within a business, but may not sell it, bundle it as a paid product, or charge for access. This restriction means the project is source-available, not OSI-approved open source; the custom terms require legal review before release.
 
 ### 1.6 Locked decisions
 
@@ -81,16 +81,17 @@ We will re-read the official operation page while writing document 08 and tick o
 | D5 | Bible content comes through a **provider-independent interface**; every translation has an internal ID. | No redesign when providers change. |
 | D6 | **YouVersion is the primary online provider**, with the key held server-side only (`X-YVP-App-Key`). | Largest catalogue; key never ships in the client. |
 | D7 | **Offline packages are only created or downloaded when a licence permits it.** API access does not imply download rights. | Legal compliance. |
-| D8 | The project is free of charge and licensed under the MIT License. | Open reuse, modification and distribution without paid tiers. |
+| D8 | The project is free to use and share under the custom Free Use and No-Resale License; resale and paid access are prohibited. | Keep the software freely accessible while allowing free modification and redistribution. |
 | D9 | The production backend base URL is `https://biblestage.ekddigital.com`; the versioned API is under `/api/v1`. | Single documented backend origin for clients and deployment. |
 | D10 | Tailwind CSS is the styling system for desktop and future web UI; shared design tokens and small global rules live in CSS. | Consistent styling workflow and responsive design. |
 | D11 | Keep UI, API clients, domain types, state and reusable components in focused modules; avoid monolithic application files. | Easier review, testing and future feature work. |
+| D12 | KJV (`bibleapi:kjv`) is the default English translation. Route it through the public-domain provider when online; never silently replace it with another version. | Matches the project's default-version requirement while keeping provider licensing explicit. |
 
 ### 1.7 Important correction about "download any popular version"
 
 The goal of letting users download NIV, KJV, NLT, ESV and others and switch freely is **achievable in the architecture**, but the *content* depends on licences:
 
-- **Freely usable offline today (typically public domain or open licence):** KJV, WEB, ASV, YLT, and the Berean Standard Bible (BSB), plus many non-English public-domain Bibles. Each must still be recorded in the licensing registry with its source and terms.
+- **Candidates for offline use:** KJV, WEB, ASV, BSB and other public-domain or openly licensed texts. Verify the exact edition, source terms, territory and redistribution rights before bundling; API availability alone does not grant distribution rights.
 - **Copyrighted (NIV, NLT, ESV, NKJV, NASB, CSB and similar):** require a publisher licence or an authorised distributor agreement before we can ship an offline package. Until then they appear in the catalogue as **Online only** (if the provider API grants access) or **Licence required**.
 - **Alternative path:** let users import a package they legitimately own (for example from Bible software they have purchased) through a validated import, where the publisher's terms allow it.
 
@@ -102,7 +103,8 @@ The provider table you supplied (from the CareSphere project) is a useful templa
 
 - **YouVersion Platform API** at `https://api.youversion.com/v1`, key in `X-YVP-App-Key`. Endpoints used there: translation list (`GET /bibles`), books (`GET /bibles/{id}/books`), passages (`GET /bibles/{id}/passages/{USFM}`). Translation IDs are **numeric**; BSB is `3034`. Access to other IDs depends on publisher licences accepted for the registered app, and unlicensed IDs return forbidden.
 - **Text search is not available** through that key. So full-text search must be **local**, built from installed packages (SQLite FTS5), and is unavailable for online-only translations.
-- **bible-api.com** can supply KJV and YLT passages without a key (supplemental fallback for public-domain text; check its terms and rate limits).
+- **bible-api.com** currently lists KJV (`kjv`) and labels its translation note "Public Domain"; its published page says the service is available for anyone to use. The docs reviewed do not specify a rate limit or uptime guarantee. YLT was removed from its list after the operator could not verify its rights, so BibleStage must not rely on that source for YLT.
+- The desktop client uses `bibleapi:kjv` as the default translation and the API normalizes USFM references using the same tested mapping approach used by CareSphere. The current KJV lookup is online-only; offline KJV packages remain subject to package work and provenance checks.
 - **Crossway ESV API** at `https://api.esv.org/v3` with `Authorization: Token <key>`. Crossway's terms restrict caching and storage, so ESV is **online-only** unless a separate licence is agreed.
 - Caching policy from that project is a good starting point: translation lists 30 days, passages 7 days, but cache **only where terms allow**.
 - Keep a per-translation **internal ID** (for example `kjv`, `bsb`, `yvp:3034`, `esv`) and map to provider IDs in the registry.
@@ -122,6 +124,8 @@ The provider table you supplied (from the CareSphere project) is a useful templa
 ### 2.1 Purpose and conventions
 
 This SRS defines what the system must do. "Shall" means mandatory. Each requirement has an ID and a priority. Acceptance criteria are in section 2.8.
+
+Naming conventions: use concise, descriptive kebab-case for route and feature-directory names; follow framework conventions for source files and symbols (PascalCase components/types, camelCase functions/variables). Use established abbreviations only, and do not rename stable public routes solely to make them shorter.
 
 ### 2.2 Operating environment
 
@@ -156,7 +160,7 @@ This SRS defines what the system must do. "Shall" means mandatory. Each requirem
 | FR-LIB-04 | Download an authorised package with progress, pause/resume and checksum verification. | MVP |
 | FR-LIB-05 | Install a package from a local file after signature/checksum and schema validation. | MVP |
 | FR-LIB-06 | Update and remove installed packages; removal never deletes user presentations. | MVP |
-| FR-LIB-07 | Set a default translation and a per-presentation translation. | MVP |
+| FR-LIB-07 | Use KJV as the factory-default translation and allow a per-presentation translation override. | MVP |
 | FR-LIB-08 | Licensing registry: provider, permitted uses, offline allowed, redistribution limits, required attribution. | MVP |
 | FR-LIB-09 | Required copyright and attribution lines are shown or available on output where the licence demands. | MVP |
 | FR-LIB-10 | Provider capability flags (search, offline, passages, parallel) drive what the UI offers. | MVP |
@@ -178,6 +182,7 @@ This SRS defines what the system must do. "Shall" means mandatory. Each requirem
 | FR-PRS-11 | Announcements and plain text/image slides. | P1 |
 | FR-PRS-12 | Capture the current rendered output as a PNG still image. | P1 |
 | FR-PRS-13 | Allow an operator to choose whether AutoPlay starts automatically with the application. | P2 |
+| FR-PRS-14 | Automatically fit slide text to the combined word count of all displayed translations, retain a readable minimum size, and allow manual adjustment. | MVP |
 
 ### 2.6 Functional requirements: displays, themes, songs, services, shortcuts, sync
 
@@ -209,6 +214,8 @@ This SRS defines what the system must do. "Shall" means mandatory. Each requirem
 | FR-SVC-03 | Program lists can be loaded, saved, cleared, reordered and navigated, with file import/export. | P1 |
 | FR-PREF-01 | Operator preferences can show/hide and arrange workspace panels, persist layouts, and select an available UI language. | P1 |
 | FR-PREF-02 | Browser preferences include font controls and a choice of full-chapter or limited-context reading view. | P1 |
+| FR-PREF-03 | About and Support presents verified EKD Digital information, support contacts, open-source status, and a contact route for sponsorship or patronage; BibleStage does not process payments. | MVP |
+| FR-PREF-04 | The primary sidebar remains visible while workspace content scrolls and can scroll independently when its navigation exceeds the viewport. | MVP |
 | FR-KEY-01 | Configurable shortcuts; global hotkeys where the OS allows (on macOS and some Linux compositors this needs permissions). | MVP |
 | FR-KEY-02 | Defaults: Next, Previous, Show/Hide, Freeze, Send preview to live, Focus reference box. | MVP |
 | FR-KEY-03 | Provide discoverable defaults for help, reference search, programme list, preview/live, hide, freeze and previous/next navigation; avoid conflicting system shortcuts. | P1 |
@@ -236,6 +243,7 @@ This SRS defines what the system must do. "Shall" means mandatory. Each requirem
 | NFR-12 | Frontend features remain modular and strictly typed; Tailwind utilities and shared tokens are used consistently across desktop and web UI. | No monolithic feature component |
 | NFR-13 | Supplied brand assets are used consistently: PNG in the interface and preview, ICO as the browser favicon, and generated platform-sized icons in desktop bundles. | Verify source/copy hashes and bundle icons |
 | NFR-14 | Reader and scripture-output text sizing is adjustable with a visible, keyboard-accessible control. | Controls include readable values and clear min/max bounds |
+| NFR-15 | Routes and module names are concise, descriptive and consistent; feature code stays modular with behavior tested at the owning boundary. | Naming and module conventions reviewed with each change |
 
 These are engineering targets to validate by testing, not measured guarantees.
 
@@ -250,6 +258,9 @@ These are engineering targets to validate by testing, not measured guarantees.
 7. Presentation history survives restart; local backup restores to a clean install.
 8. No provider key appears in the desktop bundle, logs or network traffic from the client.
 9. A translation without a download licence cannot be downloaded through any UI path.
+10. A fresh reader selects KJV, loads it using `bibleapi:kjv`, and reports provider errors without silently switching translations.
+11. Slide text adapts to the combined primary and secondary passage length, keeps a minimum 16 px size, and remains manually adjustable.
+12. About and Support shows verified company contacts and the sidebar remains usable while workspace content scrolls.
 10. The desktop has a working local SQLite database with versioned migrations and passes the core local data flows with the network disabled.
 11. Built-in image and CSS-gradient backgrounds render locally, remain selectable, and keep white scripture readable.
 12. Readers can increase and decrease scripture text size from the reader and theme preview controls.
@@ -383,7 +394,7 @@ backend/
 │   │   ├── provider/   # BibleProvider interface and registry
 │   │   ├── youversion/ # online provider
 │   │   ├── esv/        # online provider (no caching)
-│   │   ├── publicdomain/ # bible-api.com fallback
+│   │   ├── publicdomain/ # bible-api.com provider
 │   │   ├── local/      # reads installed .biblepkg files
 │   │   ├── reference/  # reference parser, USFM and book aliases
 │   │   ├── search/     # FTS5 queries
@@ -428,7 +439,7 @@ type BibleProvider interface {
 }
 ```
 
-Unsupported operations return `ErrNotSupported`. A **Resolver** picks the provider for an internal translation ID in this order: installed local package, then licensed online provider, then public-domain fallback (only for translations that fallback actually carries). The resolver never silently substitutes a different translation.
+Unsupported operations return `ErrNotSupported`. A **Resolver** picks the provider for an internal translation ID in this order: installed local package, then licensed online provider, then public-domain fallback (only for translations that fallback actually carries). `bibleapi:kjv` maps to the KJV public-domain provider and is the default; it is currently online-only until a verified local KJV package is added. The resolver never silently substitutes a different translation.
 
 ### 5.4 Sidecar responsibilities
 
@@ -469,6 +480,7 @@ src/
 │   ├── themes/
 │   ├── bible-library/
 │   ├── history/
+│   ├── about/         # company information and support links
 │   └── settings/
 ├── outputs/        # routes rendered inside output windows
 │   ├── audience.vue
@@ -504,7 +516,7 @@ A single typed module wraps the few native commands (`listDisplays`, `openOutput
 | --- | --- | --- | --- | --- |
 | YouVersion Platform API | Primary online source for translations, books, passages, Verse of the Day | `X-YVP-App-Key` header, server-side only | Only where the publisher licence for our app allows storage | Numeric IDs; BSB is `3034`; unlicensed IDs return forbidden; no text search endpoint on the standard key |
 | Local packages (`.biblepkg`) | Primary source during live use | None | Yes | Built from licensed or public-domain sources |
-| bible-api.com | Supplemental public-domain KJV and YLT lookups | None | Not needed; use packages instead | Confirm current terms and rate limits |
+| bible-api.com | Supplemental KJV lookup (`bibleapi:kjv`) | None | Current app lookup is online-only; use a separately rights-verified local package for offline use | Service lists KJV as "Public Domain"; no published rate limit or uptime guarantee found; avoid bulk requests |
 | Crossway ESV API | Supplemental ESV passages | `Authorization: Token <key>` | **No** unless Crossway agrees separately | Their terms restrict storage and caching; check current limits |
 | Future licensed distributors | NIV, NLT, NKJV, NASB, CSB and others | Per agreement | Per agreement | Entitlement-gated downloads |
 
@@ -512,7 +524,7 @@ You asked for the most flexible design so that any popular translation can be do
 
 ### 7.2 Internal translation IDs
 
-Every translation has a provider-independent ID, for example `kjv`, `web`, `bsb`, `niv`, `esv`. The registry maps each to provider references (for example `bsb` maps to YouVersion `3034` and also to a local package). The UI and database only ever see internal IDs.
+Every translation has an internal ID, for example `bibleapi:kjv`, `web`, `bsb`, `niv`, `esv`. The registry maps each to provider references (for example KJV to bible-api.com and BSB to YouVersion `3034`). The UI and database use the internal IDs and do not infer provider access from translation names.
 
 ### 7.3 Translation status
 
@@ -803,7 +815,7 @@ The supplied `BibleStage-Logo.png` is used in the desktop sidebar and scripture 
 
 ### 9.4 Navigation
 
-Left sidebar: Dashboard, Bible, Studio, Songs, Services, Media, Themes, Bible Library, History, Settings. A global command palette (`Ctrl/Cmd+K`) jumps to any screen, song, passage or action.
+Left sidebar: Dashboard, Bible, Studio, Songs, Services, Media, Themes, Bible Library, History, About, Settings. It stays sticky while workspace content scrolls and can scroll independently on short displays. A global command palette (`Ctrl/Cmd+K`) jumps to any screen, song, passage or action.
 
 ### 9.5 Studio screen (most important)
 
@@ -830,6 +842,7 @@ Left sidebar: Dashboard, Bible, Studio, Songs, Services, Media, Themes, Bible Li
 | Screen | Key elements |
 | --- | --- |
 | Dashboard | Next service, recent presentations, quick reference entry, display status, update and licence alerts |
+| About | EKD Digital mission and website, verified support contacts, license terms, and contact path for sponsorship or patronage; no in-app payment processing |
 | Bible | Book/chapter/verse browser, reader with parallel columns, search with highlights, send-to-preview button on each verse |
 | Bible Library | Tabs: Installed, Available, Online only; cards with abbreviation, language, size, licence badge, download progress |
 | Themes | Gallery plus editor with live sample slide, background picker, typography panel, shadow/outline controls, aspect ratio switcher |
@@ -837,8 +850,10 @@ Left sidebar: Dashboard, Bible, Studio, Songs, Services, Media, Themes, Bible Li
 | Services | Timeline of items, templates, run mode |
 | Media | Grid of images and videos, folder tree, import with transcoding status |
 | History | Searchable table, one-click re-send to preview |
-| Settings | General, Displays, Shortcuts, Backups, Account, Providers (key status only, never keys), About and licences |
+| Settings | General, Displays, Shortcuts, Backups, Account, Providers (key status only, never keys) and licences |
 | Displays setup wizard | Shows each monitor with a numbered identify overlay, assign role, test pattern, save profile |
+
+The About view uses EKD Digital's public About and Contact pages as its source of truth: `support@ekddigital.com`, WhatsApp `+86 18506832159`, and phone `+231 889233833`. Sponsorship and patronage enquiries link to support; the app does not collect payments or publish an unverified donation destination.
 
 ### 9.7 Accessibility
 
@@ -884,9 +899,8 @@ All routes are versioned under `/api/v1`, return JSON, and use the error envelop
 | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` | Authentication |
 | `GET /devices`, `POST /devices`, `DELETE /devices/{id}` | Device registry |
 | `GET /bible/catalogue` | Translation catalogue with status per account |
-| `GET /bible/translations?language=en` | Translations from YouVersion and others |
-| `GET /bible/books?translation=` | Books |
-| `GET /bible/passages/{usfm}?translation=` | Passage via provider (credentials server-side) |
+| `GET /api/v1/bible/translations?language=en` | YouVersion translations plus supplemental public-domain KJV |
+| `GET /api/v1/bible/passages/{reference}?translationId=` | Passage via provider; omitted translation ID defaults to `bibleapi:kjv`; credentials stay server-side |
 | `GET /bible/packages` | Downloadable packages the account is entitled to |
 | `POST /bible/packages/{id}/download-url` | Short-lived signed URL |
 | `POST /sync/pull`, `POST /sync/push` | Change-log sync with cursor |
@@ -951,7 +965,7 @@ Collect the minimum: account email, device name, content the user chooses to syn
 
 ### 11.8 Project source-code licensing
 
-The project is licensed under the MIT License in the repository's `LICENSE` file. BibleStage is free to use and has no paid tiers; MIT also permits commercial reuse, modification, redistribution and sublicensing. Bible text, fonts, backgrounds and other third-party assets retain their own separate licences and must be checked independently.
+Project-owned source and documentation are covered by the repository's custom `LICENSE`: free use, modification, and free redistribution are allowed, including use within a business; selling the software, bundling it as a paid product, or charging for access is prohibited. This is source-available, not OSI-approved open source. Obtain qualified legal review before public release. Bible text, fonts, backgrounds, dependencies, and other third-party assets retain their own separate licences and must be checked independently.
 
 ---
 
@@ -961,10 +975,10 @@ The project is licensed under the MIT License in the repository's `LICENSE` file
 
 | Layer | Tooling | Focus |
 | --- | --- | --- |
-| Go unit | `testing`, testify | Reference parser, resolver, package verification, sync merge |
+| Go unit | `testing`, testify | Reference parser, provider routing and KJV USFM mapping, package verification, sync merge |
 | Go integration | SQLite, PostgreSQL via testcontainers | Migrations, repositories, API |
 | Contract | OpenAPI validation | Clients and server stay in sync |
-| Frontend unit | Vitest | Stores, renderer layout maths |
+| Frontend unit | Vitest | Stores, adaptive slide typography and renderer layout maths |
 | Component and visual | Playwright, golden screenshots per OS | Renderer parity across Windows, macOS, Linux |
 | End to end | Playwright against the built app | Open reference, send live, freeze, hide, theme apply |
 | Multi-monitor | Manual checklist plus virtual displays in CI where possible | Hot-plug, fail-safe, DPI |
@@ -972,7 +986,7 @@ The project is licensed under the MIT License in the repository's `LICENSE` file
 | Offline | Network blocked at firewall | NFR-01 and NFR-06 |
 | Security | `govulncheck`, dependency audit, secret scanning | Key leaks, package tampering |
 
-A manual **pre-service test plan** (10 minutes) ships with every release: launch, check displays, send a passage live, freeze, hide, switch translation, kill the network.
+A manual **pre-service test plan** (10 minutes) ships with every release: launch, check displays/HDMI projection, send a passage live, freeze, hide, switch translation, verify long and bilingual slide readability, kill the network.
 
 ### 12.2 CI/CD
 
