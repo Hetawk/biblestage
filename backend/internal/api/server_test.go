@@ -75,3 +75,18 @@ func TestTranslationsRejectsInvalidLanguage(t *testing.T) {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusBadRequest)
 	}
 }
+
+func TestCORSAllowsLocalViteOrigins(t *testing.T) {
+	handler := New(testDatabase{}, testBibleProvider{})
+
+	for _, origin := range []string{"http://127.0.0.1:1420", "http://127.0.0.1:1421"} {
+		response := httptest.NewRecorder()
+		request := httptest.NewRequest(http.MethodOptions, "/api/v1/health", nil)
+		request.Header.Set("Origin", origin)
+		handler.ServeHTTP(response, request)
+
+		if got := response.Header().Get("Access-Control-Allow-Origin"); got != origin {
+			t.Errorf("origin %q CORS header = %q, want %q", origin, got, origin)
+		}
+	}
+}

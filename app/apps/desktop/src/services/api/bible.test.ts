@@ -1,0 +1,42 @@
+// Runtime validation coverage for Bible API requests.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchPassage, listTranslations } from "./bible";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("Bible API client", () => {
+  it("loads the default-language translation list from the API response envelope", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ data: [{ id: 3034, abbreviation: "BSB" }] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listTranslations()).resolves.toEqual([{ id: 3034, abbreviation: "BSB" }]);
+
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(requestUrl.pathname).toBe("/api/v1/bible/translations");
+    expect(requestUrl.searchParams.get("language")).toBe("en");
+  });
+
+  it("loads a passage using the selected translation and encoded reference", async () => {
+    const passage = { reference: "John 3:16", content: "Passage content" };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(passage), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchPassage("JHN.3.16-18", "3034")).resolves.toEqual(passage);
+
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(requestUrl.pathname).toBe("/api/v1/bible/passages/JHN.3.16-18");
+    expect(requestUrl.searchParams.get("translationId")).toBe("3034");
+  });
+});

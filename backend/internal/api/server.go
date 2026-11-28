@@ -115,6 +115,8 @@ func cors(next http.Handler) http.Handler {
 	allowedOrigins := map[string]bool{
 		"http://localhost:1420":   true,
 		"http://127.0.0.1:1420":   true,
+		"http://localhost:1421":   true,
+		"http://127.0.0.1:1421":   true,
 		"http://tauri.localhost":  true,
 		"https://tauri.localhost": true,
 		"tauri://localhost":       true,
