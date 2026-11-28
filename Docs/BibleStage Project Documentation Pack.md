@@ -62,11 +62,11 @@ We will re-read the official operation page while writing document 08 and tick o
 
 **In scope (MVP):** desktop app (Tauri 2 + Vue 3 + local Go sidecar + SQLite), Bible reader, translation library with offline packages, presentation engine, multi-monitor output, theme studio, presentation history, service programmes.
 
-**P1:** songs and lyrics, cloud accounts, sync, web administration, stage monitor extras.
+**P1:** songs and lyrics, cloud accounts, sync, web administration, stage monitor extras, and a public product website with downloads and legal/support pages.
 
 **P2:** OBS browser source, NDI, remote control, community theme library.
 
-**Out of scope for now:** a full web version with live projection, mobile apps, video editing.
+**Out of scope for now:** a full web version with live projection, mobile apps, video editing. The planned public website is informational and for downloads; it is not the full presentation app.
 
 **Project policy:** BibleStage is free to use, modify, and share under its custom Free Use and No-Resale License. Users may use the software within a business, but may not sell it, bundle it as a paid product, or charge for access. This restriction means the project is source-available, not OSI-approved open source; the custom terms require legal review before release.
 
@@ -86,6 +86,7 @@ We will re-read the official operation page while writing document 08 and tick o
 | D10 | Tailwind CSS is the styling system for desktop and future web UI; shared design tokens and small global rules live in CSS. | Consistent styling workflow and responsive design. |
 | D11 | Keep UI, API clients, domain types, state and reusable components in focused modules; avoid monolithic application files. | Easier review, testing and future feature work. |
 | D12 | KJV (`bibleapi:kjv`) is the default English translation. Route it through the public-domain provider when online; never silently replace it with another version. | Matches the project's default-version requirement while keeping provider licensing explicit. |
+| D13 | Build a public-facing product website in this repository. Serve its landing page at `https://biblestage.ekddigital.com/`, downloads at `/downloads`, and legal/support pages on the same origin; keep the Go API under `/api/v1`. | One memorable public link while protecting existing backend routes. Hosting and routing changes must be validated before launch. |
 
 ### 1.7 Important correction about "download any popular version"
 
@@ -214,8 +215,13 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-SVC-03 | Program lists can be loaded, saved, cleared, reordered and navigated, with file import/export. | P1 |
 | FR-PREF-01 | Operator preferences can show/hide and arrange workspace panels, persist layouts, and select an available UI language. | P1 |
 | FR-PREF-02 | Browser preferences include font controls and a choice of full-chapter or limited-context reading view. | P1 |
-| FR-PREF-03 | About and Support presents verified EKD Digital information, support contacts, open-source status, and a contact route for sponsorship or patronage; BibleStage does not process payments. | MVP |
+| FR-PREF-03 | About and Support presents verified EKD Digital information, support contacts, license status, and a contact route for sponsorship or patronage; BibleStage does not process payments. | MVP |
 | FR-PREF-04 | The primary sidebar remains visible while workspace content scrolls and can scroll independently when its navigation exceeds the viewport. | MVP |
+| FR-WEB-01 | Public landing page explains BibleStage's purpose, features, supported platforms, system requirements, license, and how to get started. | P1 |
+| FR-WEB-02 | `/downloads` lists verified application releases by version and platform, with release notes, file size, checksum, and download links. | P1 |
+| FR-WEB-03 | Publish Terms of Use, Privacy Policy, software license, and support/contact pages; obtain legal review for legal terms before launch. | P1 |
+| FR-WEB-04 | Serve the public pages at the production domain root and `/downloads` while preserving all existing `/api/v1` endpoints. | P1 |
+| FR-WEB-05 | List Bible version packages only when the exact text edition's redistribution rights are confirmed; show its version, language, license/attribution, and checksum. | P1 |
 | FR-KEY-01 | Configurable shortcuts; global hotkeys where the OS allows (on macOS and some Linux compositors this needs permissions). | MVP |
 | FR-KEY-02 | Defaults: Next, Previous, Show/Hide, Freeze, Send preview to live, Focus reference box. | MVP |
 | FR-KEY-03 | Provide discoverable defaults for help, reference search, programme list, preview/live, hide, freeze and previous/next navigation; avoid conflicting system shortcuts. | P1 |
@@ -244,6 +250,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | NFR-13 | Supplied brand assets are used consistently: PNG in the interface and preview, ICO as the browser favicon, and generated platform-sized icons in desktop bundles. | Verify source/copy hashes and bundle icons |
 | NFR-14 | Reader and scripture-output text sizing is adjustable with a visible, keyboard-accessible control. | Controls include readable values and clear min/max bounds |
 | NFR-15 | Routes and module names are concise, descriptive and consistent; feature code stays modular with behavior tested at the owning boundary. | Naming and module conventions reviewed with each change |
+| NFR-16 | Public web pages work on mobile and desktop, meet accessibility requirements, and do not expose secrets or unverified download/license claims. | Responsive, accessible, and reviewed before publication |
 
 These are engineering targets to validate by testing, not measured guarantees.
 
@@ -852,6 +859,7 @@ Left sidebar: Dashboard, Bible, Studio, Songs, Services, Media, Themes, Bible Li
 | History | Searchable table, one-click re-send to preview |
 | Settings | General, Displays, Shortcuts, Backups, Account, Providers (key status only, never keys) and licences |
 | Displays setup wizard | Shows each monitor with a numbered identify overlay, assign role, test pattern, save profile |
+| Public website | Product overview, platform downloads, release notes, legal pages, and verified support details; shares the production domain without replacing API routes |
 
 The About view uses EKD Digital's public About and Contact pages as its source of truth: `support@ekddigital.com`, WhatsApp `+86 18506832159`, and phone `+231 889233833`. Sponsorship and patronage enquiries link to support; the app does not collect payments or publish an unverified donation destination.
 
@@ -908,6 +916,18 @@ All routes are versioned under `/api/v1`, return JSON, and use the error envelop
 | `GET /licenses` | Licensing registry |
 
 Note: Bible full-text search is **not** a cloud endpoint, because the provider does not expose it; search runs locally on installed packages.
+
+### 10.4 Public website routes (planned)
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Public BibleStage product landing page |
+| `/downloads` | Verified desktop releases and, later, separately rights-checked Bible packages |
+| `/terms` | Terms of Use, reviewed before publication |
+| `/privacy` | Privacy Policy describing actual product and website data practices |
+| `/support` | Verified EKD Digital support and contact options |
+
+These pages are planned for `https://biblestage.ekddigital.com`. The current deployment exposes the Go backend; implementation must choose a Vercel routing/build arrangement that serves web assets while leaving `/api/v1/*` and its health checks working.
 
 ### 10.3 Standards
 
@@ -1020,6 +1040,7 @@ Each step produces something runnable and is small enough for one agent session.
 | 11 | Sync | FR-SYN-01 to 03 |
 | 12 | Songs, stage monitor, AutoPlay playlists/timing, announcements and operator preferences | FR-SNG, FR-DSP-06, FR-PRS-08, 11, FR-PREF-01 |
 | 13 | OBS browser source and remote control; NDI and XML/PNG data-file output as P2 | Section 8.8 |
+| 14 | Public product website at `/`, `/downloads`, `/terms`, `/privacy`, and `/support`; publish only verified release artifacts and rights-cleared Bible packages | FR-WEB-01 to 05 |
 
 ### 12.5 Risks
 

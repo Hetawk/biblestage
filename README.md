@@ -14,6 +14,13 @@ services. PostgreSQL remains on the existing VPS; Vercel hosts the API only,
 not the database. The production backend origin is
 `https://biblestage.ekddigital.com`.
 
+A public product website is planned in this repository for the same domain:
+the landing page at `/`, downloads at `/downloads`, and supporting legal and
+support pages. These pages are not live yet. The future web deployment must
+preserve the existing backend routes under `/api/v1`; application and Bible
+package downloads will be published only with verified release metadata,
+checksums, and redistribution rights.
+
 ## Development
 
 The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
