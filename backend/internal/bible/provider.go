@@ -17,6 +17,10 @@ type Source interface {
 	ListChapterVerses(context.Context, string, string, int) ([]int, error)
 }
 
+type IndexSource interface {
+	GetIndex(context.Context, string) (json.RawMessage, error)
+}
+
 type Provider struct {
 	youVersion   Source
 	publicDomain Source
@@ -67,6 +71,17 @@ func (p *Provider) GetPassage(ctx context.Context, translationID, reference stri
 		return p.publicDomain.GetPassage(ctx, translationID, reference)
 	}
 	return p.youVersion.GetPassage(ctx, translationID, reference)
+}
+
+func (p *Provider) GetIndex(ctx context.Context, translationID string) (json.RawMessage, error) {
+	if translationID == publicdomain.KJVTranslationID {
+		return nil, errors.New("public-domain Bible index is provided by the desktop reader")
+	}
+	indexSource, ok := p.youVersion.(IndexSource)
+	if !ok {
+		return nil, errors.New("Bible provider does not expose a content index")
+	}
+	return indexSource.GetIndex(ctx, translationID)
 }
 
 func (p *Provider) ListChapterVerses(ctx context.Context, translationID, book string, chapter int) ([]int, error) {

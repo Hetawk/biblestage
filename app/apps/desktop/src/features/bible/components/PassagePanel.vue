@@ -1,13 +1,21 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import TextScaleControl from "../../../components/TextScaleControl.vue";
-import type { Passage } from "../../../types/bible";
+import type { Passage, Translation } from "../../../types/bible";
 
-defineProps<{
+const props = defineProps<{
   passage: Passage | null;
   renderedPassage: string;
   translationLabel: string;
+  translationOptionLabel: (translation: Translation) => string;
+  translations: Translation[];
+  loading: boolean;
   canNavigatePrevious: boolean;
   canNavigateNext: boolean;
+  canNavigatePreviousChapter: boolean;
+  canNavigateNextChapter: boolean;
+  canNavigatePreviousBook: boolean;
+  canNavigateNextBook: boolean;
   navigationInProgress: boolean;
   projecting: boolean;
   projectionFullscreen: boolean;
@@ -19,23 +27,58 @@ const emit = defineEmits<{
   clear: [];
   navigatePrevious: [];
   navigateNext: [];
+  navigatePreviousChapter: [];
+  navigateNextChapter: [];
+  navigatePreviousBook: [];
+  navigateNextBook: [];
   project: [];
   stopProjecting: [];
   toggleProjectionFullscreen: [];
 }>();
+const translationId = defineModel<string>("translationId", { required: true });
 const fontSize = defineModel<number>("fontSize", { required: true });
+const hasCurrentTranslation = computed(() =>
+  props.translations.some((translation) => String(translation.id) === translationId.value),
+);
+const selectedTranslationName = computed(() => {
+  const translation = props.translations.find(
+    (item) => String(item.id) === translationId.value,
+  );
+  return translation ? props.translationOptionLabel(translation) : props.translationLabel;
+});
 </script>
 
 <template>
   <section class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-surface px-4 pt-3 sm:px-5">
     <div class="flex flex-col gap-2 border-b border-white/10 pb-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex min-w-0 items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
         <span class="truncate font-mono text-xs text-gold-light">
           {{ passage?.reference ?? "Your passage will appear here" }}
         </span>
-        <span v-if="passage" class="rounded border border-gold/25 bg-gold/10 px-2 py-1 font-mono text-[11px] text-gold-light">
-          {{ translationLabel }}
-        </span>
+        <div v-if="passage" class="relative">
+          <label class="sr-only" for="reader-translation">Passage translation</label>
+          <select
+            id="reader-translation"
+            v-model="translationId"
+            class="h-9 max-w-56 min-w-32 appearance-none rounded border border-gold/25 bg-gold/10 py-1 pl-2 pr-7 text-sm text-gold-light outline-none transition hover:border-gold/60 focus:border-gold-light focus:ring-2 focus:ring-gold-light/20 disabled:cursor-wait disabled:opacity-60"
+            :disabled="loading || translations.length === 0"
+            :title="selectedTranslationName"
+          >
+            <option v-if="!hasCurrentTranslation" :value="translationId">
+              {{ selectedTranslationName }}
+            </option>
+            <option
+              v-for="translation in translations"
+              :key="String(translation.id)"
+              :value="String(translation.id)"
+            >
+              {{ translationOptionLabel(translation) }}
+            </option>
+          </select>
+          <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gold-light" aria-hidden="true">
+            ⌄
+          </span>
+        </div>
         <button
           v-if="passage"
           class="rounded px-2 py-1 text-xs text-muted transition hover:bg-white/5 hover:text-text focus-visible:outline-2 focus-visible:outline-gold-light"
@@ -46,30 +89,83 @@ const fontSize = defineModel<number>("fontSize", { required: true });
         </button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1">
-          <button
-            class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
-            type="button"
-            aria-label="Previous verse"
-            title="Previous verse (Left or Up Arrow)"
-            :disabled="!canNavigatePrevious || navigationInProgress"
-            @click="emit('navigatePrevious')"
-          >
-            ‹
-          </button>
-          <button
-            class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
-            type="button"
-            aria-label="Next verse"
-            title="Next verse (Right or Down Arrow)"
-            :disabled="!canNavigateNext || navigationInProgress"
-            @click="emit('navigateNext')"
-          >
-            ›
-          </button>
+        <div class="grid justify-items-center gap-1" role="group" aria-label="Book navigation">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Book</span>
+          <div class="flex items-center gap-1">
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Previous book"
+              title="Go to the first verse of the previous book"
+              :disabled="!canNavigatePreviousBook || navigationInProgress"
+              @click="emit('navigatePreviousBook')"
+            >
+              ‹
+            </button>
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Next book"
+              title="Go to the first verse of the next book"
+              :disabled="!canNavigateNextBook || navigationInProgress"
+              @click="emit('navigateNextBook')"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+        <div class="grid justify-items-center gap-1" role="group" aria-label="Chapter navigation">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Chapter</span>
+          <div class="flex items-center gap-1">
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Previous chapter"
+              title="Go to the first verse of the previous chapter in this book"
+              :disabled="!canNavigatePreviousChapter || navigationInProgress"
+              @click="emit('navigatePreviousChapter')"
+            >
+              ‹
+            </button>
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Next chapter"
+              title="Go to the first verse of the next chapter in this book"
+              :disabled="!canNavigateNextChapter || navigationInProgress"
+              @click="emit('navigateNextChapter')"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+        <div class="grid justify-items-center gap-1" role="group" aria-label="Verse navigation">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Verse</span>
+          <div class="flex items-center gap-1">
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Previous verse"
+              title="Previous verse (Left or Up Arrow)"
+              :disabled="!canNavigatePrevious || navigationInProgress"
+              @click="emit('navigatePrevious')"
+            >
+              ‹
+            </button>
+            <button
+              class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+              type="button"
+              aria-label="Next verse"
+              title="Next verse (Right or Down Arrow)"
+              :disabled="!canNavigateNext || navigationInProgress"
+              @click="emit('navigateNext')"
+            >
+              ›
+            </button>
+          </div>
         </div>
         <button
-          class="h-9 rounded-md bg-gold px-3 text-xs font-bold text-ink transition hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+          class="h-9 rounded-md bg-gold px-3 text-sm font-bold text-ink transition hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-50"
           type="button"
           :disabled="!passage"
           @click="emit('project')"

@@ -1,4 +1,4 @@
-import { bibleBooks } from "./bibleBooks";
+import type { AvailableBibleBook } from "./bibleIndex";
 import type { PassageSelection } from "./passageSelection";
 
 export type NavigationDirection = "previous" | "next";
@@ -14,6 +14,7 @@ const navigableReferencePattern =
 export function parseNavigableVerseReference(
   reference: string,
   direction: NavigationDirection,
+  books: readonly AvailableBibleBook[],
 ): PassageSelection | null {
   const match = navigableReferencePattern.exec(reference.trim());
   if (!match) return null;
@@ -22,11 +23,10 @@ export function parseNavigableVerseReference(
   const chapter = Number(match[2]);
   const firstVerse = Number(match[3]);
   const lastVerse = Number(match[4] ?? match[3]);
-  const book = bibleBooks.find((item) => item.code === bookCode);
+  const book = books.find((item) => item.code === bookCode);
   if (
     !book
-    || chapter < 1
-    || chapter > book.chapters
+    || !book.chapters.includes(chapter)
     || firstVerse < 1
     || lastVerse < firstVerse
   ) {
@@ -53,24 +53,61 @@ export function getAdjacentVerseNumber(
 export function getAdjacentChapter(
   selection: ChapterSelection,
   direction: NavigationDirection,
+  books: readonly AvailableBibleBook[],
 ): ChapterSelection | null {
-  const bookIndex = bibleBooks.findIndex((book) => book.code === selection.bookCode);
-  const book = bibleBooks[bookIndex];
-  if (!book || selection.chapter < 1 || selection.chapter > book.chapters) return null;
+  const bookIndex = books.findIndex((book) => book.code === selection.bookCode);
+  const book = books[bookIndex];
+  if (!book) return null;
+  const chapterIndex = book.chapters.indexOf(selection.chapter);
+  if (chapterIndex < 0) return null;
 
   if (direction === "next") {
-    if (selection.chapter < book.chapters) {
-      return { bookCode: book.code, chapter: selection.chapter + 1 };
+    const nextChapter = book.chapters[chapterIndex + 1];
+    if (nextChapter !== undefined) {
+      return { bookCode: book.code, chapter: nextChapter };
     }
-    const nextBook = bibleBooks[bookIndex + 1];
-    return nextBook ? { bookCode: nextBook.code, chapter: 1 } : null;
+    const nextBook = books[bookIndex + 1];
+    const firstChapter = nextBook?.chapters[0];
+    return nextBook && firstChapter !== undefined
+      ? { bookCode: nextBook.code, chapter: firstChapter }
+      : null;
   }
 
-  if (selection.chapter > 1) {
-    return { bookCode: book.code, chapter: selection.chapter - 1 };
+  const previousChapter = book.chapters[chapterIndex - 1];
+  if (previousChapter !== undefined) {
+    return { bookCode: book.code, chapter: previousChapter };
   }
-  const previousBook = bibleBooks[bookIndex - 1];
-  return previousBook
-    ? { bookCode: previousBook.code, chapter: previousBook.chapters }
+  const previousBook = books[bookIndex - 1];
+  const lastChapter = previousBook?.chapters.at(-1);
+  return previousBook && lastChapter !== undefined
+    ? { bookCode: previousBook.code, chapter: lastChapter }
+    : null;
+}
+
+export function getAdjacentChapterInBook(
+  selection: ChapterSelection,
+  direction: NavigationDirection,
+  books: readonly AvailableBibleBook[],
+): ChapterSelection | null {
+  const book = books.find((item) => item.code === selection.bookCode);
+  if (!book) return null;
+  const chapterIndex = book.chapters.indexOf(selection.chapter);
+  if (chapterIndex < 0) return null;
+  const chapter = book.chapters[chapterIndex + (direction === "next" ? 1 : -1)];
+  return chapter === undefined ? null : { bookCode: book.code, chapter };
+}
+
+export function getAdjacentBook(
+  selection: ChapterSelection,
+  direction: NavigationDirection,
+  books: readonly AvailableBibleBook[],
+): ChapterSelection | null {
+  const bookIndex = books.findIndex((book) => book.code === selection.bookCode);
+  if (bookIndex < 0 || !books[bookIndex].chapters.includes(selection.chapter)) return null;
+
+  const adjacentBook = books[bookIndex + (direction === "next" ? 1 : -1)];
+  const firstChapter = adjacentBook?.chapters[0];
+  return adjacentBook && firstChapter !== undefined
+    ? { bookCode: adjacentBook.code, chapter: firstChapter }
     : null;
 }

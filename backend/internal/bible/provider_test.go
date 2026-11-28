@@ -12,6 +12,7 @@ import (
 type testSource struct {
 	translations json.RawMessage
 	passage      json.RawMessage
+	index        json.RawMessage
 	verses       []int
 	err          error
 }
@@ -22,6 +23,10 @@ func (s testSource) ListTranslations(context.Context, string) (json.RawMessage, 
 
 func (s testSource) GetPassage(context.Context, string, string) (json.RawMessage, error) {
 	return s.passage, s.err
+}
+
+func (s testSource) GetIndex(context.Context, string) (json.RawMessage, error) {
+	return s.index, s.err
 }
 
 func (s testSource) ListChapterVerses(context.Context, string, string, int) ([]int, error) {
@@ -90,6 +95,19 @@ func TestGetPassageRoutesKJVToPublicDomainSource(t *testing.T) {
 	}
 	if string(got) != string(publicDomain.passage) {
 		t.Fatalf("passage = %s", got)
+	}
+}
+
+func TestGetIndexRoutesToYouVersionSource(t *testing.T) {
+	index := json.RawMessage(`{"books":[{"id":"PSA","title":"Psalms","chapters":[{"id":"1"}]}]}`)
+	provider := NewProvider(testSource{index: index}, testSource{})
+
+	got, err := provider.GetIndex(context.Background(), "3034")
+	if err != nil {
+		t.Fatalf("GetIndex() error = %v", err)
+	}
+	if string(got) != string(index) {
+		t.Fatalf("index = %s, want %s", got, index)
 	}
 }
 

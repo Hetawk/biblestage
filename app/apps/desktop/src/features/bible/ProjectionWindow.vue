@@ -80,6 +80,14 @@ onBeforeUnmount(() => {
     <div class="absolute inset-0 bg-black/45" />
     <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
 
+    <p
+      v-if="state?.content && state.reference"
+      class="absolute inset-x-0 top-5 z-10 px-6 text-center font-mono text-xs font-medium tracking-[0.28em] text-white/75 sm:text-sm"
+      aria-label="Projected passage reference"
+    >
+      {{ state.reference }}
+    </p>
+
     <div v-if="state?.content" class="relative z-10 max-h-screen w-full overflow-y-auto px-6 py-10 text-center sm:px-12 lg:px-20">
       <div class="mx-auto w-full max-w-6xl rounded-xl bg-black/35 px-5 py-6 shadow-2xl backdrop-blur-[2px] sm:px-10 sm:py-9">
         <div

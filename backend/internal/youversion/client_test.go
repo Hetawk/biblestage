@@ -48,6 +48,29 @@ func TestGetPassageSurfacesForbiddenWithoutResponseBody(t *testing.T) {
 	}
 }
 
+func TestGetIndexUsesSelectedBibleAndReturnsProviderStructure(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.URL.Path, "/v1/bibles/3034/index"; got != want {
+			t.Errorf("path = %q, want %q", got, want)
+		}
+		if got := r.Header.Get("X-YVP-App-Key"); got != "test-key" {
+			t.Errorf("app-key header = %q, want test key", got)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"books":[{"id":"PSA","title":"Psalms","chapters":[{"id":"1"},{"id":"2"}]}]}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL+"/v1", "test-key", server.Client())
+	got, err := client.GetIndex(context.Background(), "3034")
+	if err != nil {
+		t.Fatalf("GetIndex() error = %v", err)
+	}
+	if string(got) != `{"books":[{"id":"PSA","title":"Psalms","chapters":[{"id":"1"},{"id":"2"}]}]}` {
+		t.Fatalf("index = %s", got)
+	}
+}
+
 func TestListChapterVersesUsesProviderChapterIndexAndPagination(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got, want := r.URL.Path, "/v1/bibles/3034/books/JHN/chapters/3/verses"; got != want {

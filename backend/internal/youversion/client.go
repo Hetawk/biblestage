@@ -83,6 +83,17 @@ func (c *Client) GetPassage(ctx context.Context, translationID, reference string
 	return json.RawMessage(body), nil
 }
 
+func (c *Client) GetIndex(ctx context.Context, translationID string) (json.RawMessage, error) {
+	if _, err := strconv.Atoi(translationID); err != nil || translationID == "" {
+		return nil, errors.New("YouVersion translation ID must be numeric")
+	}
+	body, err := c.get(ctx, "/bibles/"+url.PathEscape(translationID)+"/index", nil)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(body), nil
+}
+
 func (c *Client) ListChapterVerses(ctx context.Context, translationID, book string, chapter int) ([]int, error) {
 	if _, err := strconv.Atoi(translationID); err != nil || translationID == "" {
 		return nil, errors.New("YouVersion translation ID must be numeric")

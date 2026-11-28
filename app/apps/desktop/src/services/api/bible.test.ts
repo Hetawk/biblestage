@@ -1,6 +1,12 @@
 // Runtime validation coverage for Bible API requests.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPassage, listChapterVerses, listTranslations } from "./bible";
+import {
+  fetchBibleIndex,
+  fetchPassage,
+  listChapterVerses,
+  listTranslations,
+  validateVerseNumbers,
+} from "./bible";
 import { getJson } from "./http";
 
 afterEach(() => {
@@ -58,6 +64,23 @@ describe("Bible API client", () => {
     expect(requestUrl.searchParams.get("translationId")).toBe("3034");
   });
 
+  it("loads the selected translation's provider index", async () => {
+    const index = { books: [{ id: "PSA", title: "Psalms", chapters: [{ id: "1" }] }] };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(index), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(fetchBibleIndex("3034")).resolves.toEqual(index);
+
+    const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
+    expect(requestUrl.pathname).toBe("/api/v1/bible/index");
+    expect(requestUrl.searchParams.get("translationId")).toBe("3034");
+  });
+
   it("falls back to the public-domain KJV chapter index when the API route is missing", async () => {
     const fetchMock = vi
       .fn()
@@ -84,6 +107,15 @@ describe("Bible API client", () => {
 
     await expect(listChapterVerses("JHN", 3, "3034")).rejects.toThrow("Request failed (404)");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("validates provider verse indexes without assuming chapter verse totals", () => {
+    expect(validateVerseNumbers([1, 2, 4, 5])).toEqual([1, 2, 4, 5]);
+    for (const verses of [[], [0], [1, 1], [1, 3, 2], ["1", 2], null]) {
+      expect(() => validateVerseNumbers(verses)).toThrow(
+        "The Bible provider returned an invalid chapter index.",
+      );
+    }
   });
 });
 

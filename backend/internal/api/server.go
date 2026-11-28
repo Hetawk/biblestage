@@ -23,6 +23,7 @@ type Database interface {
 type BibleProvider interface {
 	ListTranslations(context.Context, string) (json.RawMessage, error)
 	GetPassage(context.Context, string, string) (json.RawMessage, error)
+	GetIndex(context.Context, string) (json.RawMessage, error)
 	ListChapterVerses(context.Context, string, string, int) ([]int, error)
 }
 
@@ -43,6 +44,7 @@ func New(database Database, bible BibleProvider) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.HandleFunc("GET /api/v1/bible/translations", s.translations)
+	mux.HandleFunc("GET /api/v1/bible/index", s.index)
 	mux.HandleFunc("GET /api/v1/bible/chapters/{book}/{chapter}/verses", s.chapterVerses)
 	mux.HandleFunc("GET /api/v1/bible/passages/{reference}", s.passage)
 	mux.Handle("/", website.New())
@@ -102,6 +104,21 @@ func (s *Server) passage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeRawJSON(w, http.StatusOK, passage)
+}
+
+func (s *Server) index(w http.ResponseWriter, r *http.Request) {
+	translationID := r.URL.Query().Get("translationId")
+	if translationID == "" || !translationPattern.MatchString(translationID) {
+		writeError(w, http.StatusBadRequest, "invalid_translation", "translationId must be a supported provider ID")
+		return
+	}
+
+	index, err := s.bible.GetIndex(r.Context(), translationID)
+	if err != nil {
+		writeProviderError(w, err)
+		return
+	}
+	writeRawJSON(w, http.StatusOK, index)
 }
 
 func (s *Server) chapterVerses(w http.ResponseWriter, r *http.Request) {

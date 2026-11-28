@@ -40,7 +40,7 @@
     </div>
 
     <p class="mt-4 text-base leading-7 text-muted">
-      Use the Project button to open a separate, clean audience display. It follows passage, background, and text-size changes immediately; keep the reader workspace focused to use the arrow keys.
+      The Book and Chapter arrow groups move to the first verse in the adjacent book or chapter. Verse arrows and the arrow keys move one verse at a time. Use Project to open the separate audience display; it follows passage, background, and text-size changes immediately.
     </p>
   </section>
 </template>

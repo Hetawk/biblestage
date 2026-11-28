@@ -3,6 +3,7 @@ export const PROJECTION_STATE_EVENT = "projection:state";
 export const PROJECTION_REQUEST_EVENT = "projection:request";
 
 export interface ProjectionState {
+  reference: string;
   content: string;
   secondaryContent: string;
   fontSize: number;
@@ -16,7 +17,8 @@ export type ProjectionMessage =
 export function isProjectionState(value: unknown): value is ProjectionState {
   if (!value || typeof value !== "object") return false;
   const state = value as Record<string, unknown>;
-  return typeof state.content === "string"
+  return typeof state.reference === "string"
+    && typeof state.content === "string"
     && typeof state.secondaryContent === "string"
     && typeof state.fontSize === "number"
     && Number.isFinite(state.fontSize)

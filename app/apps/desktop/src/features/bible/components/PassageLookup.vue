@@ -1,20 +1,26 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { bibleBooks } from "../bibleBooks";
+import type { AvailableBibleBook } from "../bibleIndex";
 import { formatVerseReference, parseVerseReference } from "../passageSelection";
 import { translationAbbreviation } from "../translationOptions";
 import { getChapterVerseNumbers } from "../../../services/bibleLibrary";
+import { validateVerseNumbers } from "../../../services/api/bible";
 import type { Translation } from "../../../types/bible";
 
 const reference = defineModel<string>("reference", { required: true });
 const translationId = defineModel<string>("translationId", { required: true });
 const verseOptions = defineModel<number[]>("verseOptions", { required: true });
+const chapterIndexKey = defineModel<string>("chapterIndexKey", { required: true });
 const secondaryLanguage = defineModel<string>("secondaryLanguage", { required: true });
 const secondaryTranslationId = defineModel<string>("secondaryTranslationId", { required: true });
 
 const props = defineProps<{
   translations: Translation[];
   secondaryTranslations: Translation[];
+  books: AvailableBibleBook[];
+  indexLoading: boolean;
+  indexError: string;
   loading: boolean;
   loadingSecondaryTranslations: boolean;
   errorMessage: string;
@@ -28,14 +34,20 @@ const selectedBookCode = ref(initialSelection?.bookCode ?? "JHN");
 const selectedChapter = ref(String(initialSelection?.chapter ?? 3));
 const selectedVerse = ref(String(initialSelection?.verse ?? 16));
 const selectedBook = computed(
-  () => bibleBooks.find((book) => book.code === selectedBookCode.value) ?? bibleBooks[0],
+  () =>
+    props.books.find((book) => book.code === selectedBookCode.value) ?? {
+      code: selectedBookCode.value,
+      name: bibleBooks.find((book) => book.code === selectedBookCode.value)?.name
+        ?? selectedBookCode.value,
+      chapters: [],
+    },
 );
-const chapterOptions = computed(() =>
-  Array.from({ length: selectedBook.value.chapters }, (_, index) => index + 1),
+const chapterOptions = computed(() => selectedBook.value.chapters);
+const selectedBookAvailable = computed(() =>
+  props.books.some((book) => book.code === selectedBookCode.value),
 );
 const chapterIndexLoading = ref(false);
 const chapterIndexError = ref("");
-const loadedChapterIndexKey = ref("");
 let chapterIndexRequest = 0;
 let selectionLoadTimer: number | undefined;
 let referenceInputActive = false;
@@ -77,7 +89,7 @@ function scheduleSelectionLoad(): void {
 function openSelectedVerse(): void {
   const verse = Number(selectedVerse.value);
   if (
-    loadedChapterIndexKey.value !== currentChapterIndexKey.value
+    chapterIndexKey.value !== currentChapterIndexKey.value
     || !verseOptions.value.includes(verse)
   ) return;
 
@@ -99,11 +111,34 @@ function submitManually(): void {
   emit("submit");
 }
 
+watch(translationId, () => {
+  referenceInputActive = false;
+});
+
+watch(
+  [() => props.books, () => props.indexLoading],
+  ([books, loading]) => {
+    if (loading || books.length === 0) return;
+    const book = books.find((item) => item.code === selectedBookCode.value);
+    if (!book) {
+      const firstBook = books[0];
+      if (!firstBook) return;
+      selectedBookCode.value = firstBook.code;
+      selectedChapter.value = String(firstBook.chapters[0]);
+      return;
+    }
+    if (!book.chapters.includes(Number(selectedChapter.value))) {
+      selectedChapter.value = String(book.chapters[0]);
+    }
+  },
+  { flush: "sync" },
+);
+
 watch(
   reference,
   (value) => {
     const selection = parseVerseReference(value);
-    if (!selection || !bibleBooks.some((book) => book.code === selection.bookCode)) return;
+    if (!selection) return;
     selectedBookCode.value = selection.bookCode;
     selectedChapter.value = String(selection.chapter);
     selectedVerse.value = String(selection.verse);
@@ -112,34 +147,43 @@ watch(
 );
 
 watch(selectedBookCode, () => {
-  if (Number(selectedChapter.value) > selectedBook.value.chapters) {
-    selectedChapter.value = "1";
+  if (!selectedBookAvailable.value || referenceInputActive) return;
+  if (!selectedBook.value.chapters.includes(Number(selectedChapter.value))) {
+    selectedChapter.value = String(selectedBook.value.chapters[0]);
   }
 });
 
 watch(
-  [translationId, selectedBookCode, selectedChapter],
+  [translationId, selectedBookCode, selectedChapter, () => props.books, () => props.indexLoading],
   async ([translation, bookCode, chapterValue]) => {
     const requestId = ++chapterIndexRequest;
     const indexKey = `${translation}:${bookCode}:${chapterValue}`;
     verseOptions.value = [];
-    loadedChapterIndexKey.value = "";
+    chapterIndexKey.value = "";
     chapterIndexError.value = "";
+    if (props.indexLoading) {
+      chapterIndexLoading.value = true;
+      return;
+    }
+    if (!selectedBookAvailable.value) {
+      chapterIndexLoading.value = false;
+      chapterIndexError.value = "This book is not available in the selected translation.";
+      return;
+    }
+    if (!selectedBook.value.chapters.includes(Number(chapterValue))) {
+      chapterIndexLoading.value = false;
+      chapterIndexError.value = "This chapter is not available in the selected translation.";
+      return;
+    }
     chapterIndexLoading.value = true;
     try {
-      const verses = await getChapterVerseNumbers(translation, bookCode, Number(chapterValue));
+      const verses = validateVerseNumbers(
+        await getChapterVerseNumbers(translation, bookCode, Number(chapterValue)),
+      );
       if (requestId !== chapterIndexRequest) return;
-      if (
-        verses.length === 0
-        || verses.some((verse, index) =>
-          !Number.isInteger(verse) || verse < 1 || (index > 0 && verse <= verses[index - 1]),
-        )
-      ) {
-        throw new Error("The Bible provider returned an invalid chapter index.");
-      }
       verseOptions.value = verses;
-      loadedChapterIndexKey.value = indexKey;
-      if (!verses.includes(Number(selectedVerse.value))) {
+      chapterIndexKey.value = indexKey;
+      if (!referenceInputActive && !verses.includes(Number(selectedVerse.value))) {
         selectedVerse.value = String(verses[0]);
       }
     } catch (error) {
@@ -156,14 +200,14 @@ watch(
   { immediate: true },
 );
 
-watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey], () => {
+watch([selectedBookCode, selectedChapter, selectedVerse, chapterIndexKey], () => {
   if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
   selectionLoadTimer = undefined;
   const chapter = Number(selectedChapter.value);
   const verse = Number(selectedVerse.value);
   if (
-    loadedChapterIndexKey.value !== currentChapterIndexKey.value
-    || chapter > selectedBook.value.chapters
+    chapterIndexKey.value !== currentChapterIndexKey.value
+    || !selectedBook.value.chapters.includes(chapter)
     || !verseOptions.value.includes(verse)
   ) return;
 
@@ -198,10 +242,18 @@ onBeforeUnmount(() => {
           <select
             id="book"
             v-model="selectedBookCode"
-            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            :disabled="indexLoading || books.length === 0"
+            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15 disabled:opacity-60"
             @change="referenceInputActive = false"
           >
-            <option v-for="book in bibleBooks" :key="book.code" :value="book.code">
+            <option
+              v-if="!selectedBookAvailable"
+              :value="selectedBookCode"
+              disabled
+            >
+              {{ selectedBook.name }} (not in this translation)
+            </option>
+            <option v-for="book in books" :key="book.code" :value="book.code">
               {{ book.name }}
             </option>
           </select>
@@ -211,9 +263,17 @@ onBeforeUnmount(() => {
           <select
             id="chapter"
             v-model="selectedChapter"
-            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            :disabled="indexLoading || !selectedBookAvailable"
+            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15 disabled:opacity-60"
             @change="referenceInputActive = false"
           >
+            <option
+              v-if="selectedBookAvailable && !chapterOptions.includes(Number(selectedChapter))"
+              :value="selectedChapter"
+              disabled
+            >
+              {{ selectedChapter }} (not in this translation)
+            </option>
             <option v-for="chapter in chapterOptions" :key="chapter" :value="String(chapter)">
               {{ chapter }}
             </option>
@@ -225,16 +285,29 @@ onBeforeUnmount(() => {
             id="verse"
             v-model="selectedVerse"
             class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
-            :disabled="chapterIndexLoading || verseOptions.length === 0"
+            :disabled="indexLoading || chapterIndexLoading || verseOptions.length === 0"
             @change="openSelectedVerse"
           >
+            <option
+              v-if="!verseOptions.includes(Number(selectedVerse))"
+              :value="selectedVerse"
+              disabled
+            >
+              {{ selectedVerse }} (not in this chapter)
+            </option>
             <option v-for="verse in verseOptions" :key="verse" :value="String(verse)">
               {{ verse }}
             </option>
           </select>
         </label>
       </fieldset>
-      <p v-if="chapterIndexLoading" class="mb-2 text-xs text-muted" role="status">
+      <p v-if="indexLoading" class="mb-2 text-xs text-muted" role="status">
+        Checking books and chapters for this translation…
+      </p>
+      <p v-else-if="indexError" class="mb-2 text-xs leading-4 text-danger" role="status">
+        {{ indexError }}
+      </p>
+      <p v-else-if="chapterIndexLoading" class="mb-2 text-xs text-muted" role="status">
         Loading verse numbers for this chapter…
       </p>
       <p v-else-if="chapterIndexError" class="mb-2 text-xs leading-4 text-danger" role="status">

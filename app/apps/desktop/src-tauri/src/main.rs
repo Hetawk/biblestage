@@ -15,6 +15,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             sidecar::list_bible_packages,
             sidecar::list_installed_bibles,
+            sidecar::get_bible_index,
             sidecar::install_bible_package,
             sidecar::get_bible_chapter_verses,
             sidecar::get_bible_passage

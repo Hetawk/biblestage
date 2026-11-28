@@ -10,7 +10,7 @@
         <h3 class="font-semibold">Available now</h3>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-base leading-7 text-muted">
           <li>Bible passage lookup, translation selection, and a second-language view.</li>
-          <li>Previous/next verse navigation, including chapter and book boundaries.</li>
+          <li>Previous/next verse, chapter, and book navigation.</li>
           <li>Clean separate projection window controlled from the reader workspace.</li>
           <li>Text-size controls and locally bundled backgrounds.</li>
           <li>About and support information.</li>

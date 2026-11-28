@@ -230,6 +230,10 @@ impl SidecarClient {
         self.get(&["bible", "installed"])
     }
 
+    pub fn bible_index(&self, translation_id: String) -> Result<serde_json::Value, String> {
+        self.get(&["bible", &translation_id, "index"])
+    }
+
     pub fn install_package(
         &self,
         package_id: String,
@@ -329,6 +333,17 @@ pub async fn list_installed_bibles(
     tauri::async_runtime::spawn_blocking(move || sidecar.list_installed())
         .await
         .map_err(|error| format!("installed Bible listing task failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn get_bible_index(
+    sidecar: State<'_, SidecarClient>,
+    translation_id: String,
+) -> Result<serde_json::Value, String> {
+    let sidecar = sidecar.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || sidecar.bible_index(translation_id))
+        .await
+        .map_err(|error| format!("Bible content index task failed: {error}"))?
 }
 
 #[tauri::command]

@@ -29,24 +29,24 @@ const steps = [
     label: "Project",
     title: "Open the clean audience display",
     description:
-      "Select Project in the reader workspace to open a separate window. The audience sees the scripture and background only; reader controls and the reference stay in the operator workspace. Use its Full screen control when you are ready to fill the display.",
+      "Select Project in the reader workspace to open a separate window. The audience sees the scripture and background, with a small passage reference at the top; reader controls stay in the operator workspace. Use Full screen when you are ready to fill the display.",
     src: "/docs/screenshots/audience-projection.png",
-    alt: "The audience projection displays John 3:16 in large white type on the Deep ocean background, without reader controls or a reference label.",
-    caption: "The separate audience window contains scripture only.",
-    width: 2048,
-    height: 1536,
+    alt: "The audience projection displays John 3:16 in large white type with a small John 3:16 reference at the top, without reader controls.",
+    caption: "The separate audience window shows scripture and its reference, without workspace controls.",
+    width: 2984,
+    height: 1530,
   },
   {
     id: "workflow-navigate",
     label: "Navigate live",
     title: "Move through verses from the workspace",
     description:
-      "Use the previous and next buttons, or Left/Up and Right/Down arrow keys, to move one verse at a time. Navigation crosses chapter and book boundaries, and the projected verse updates immediately.",
+      "Use the Book, Chapter, or Verse arrow groups to navigate at the level you need. Book and Chapter controls open at the first verse; Verse controls and Left/Up or Right/Down keys move one verse at a time. The projected passage updates immediately.",
     src: "/docs/screenshots/reader-controls-live.png",
-    alt: "Reader controls during projection, showing previous and next verse buttons, text-size control, and the active live-projection status.",
-    caption: "Keep these operator controls in the workspace while the audience display stays clean.",
+    alt: "Reader controls during projection, showing previous and next book, chapter, and verse buttons, a translation selector, text-size control, and the active live-projection status.",
+    caption: "Switch translations or navigate book, chapter, and verse from the operator workspace.",
     width: 1832,
-    height: 590,
+    height: 1552,
   },
 ];
 </script>

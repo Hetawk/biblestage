@@ -17,6 +17,74 @@ type passageSelection struct {
 	LastVerse  int
 }
 
+type ContentIndex struct {
+	Books []ContentIndexBook `json:"books"`
+}
+
+type ContentIndexBook struct {
+	ID       string              `json:"id"`
+	Title    string              `json:"title"`
+	Chapters []ContentIndexEntry `json:"chapters"`
+}
+
+type ContentIndexEntry struct {
+	ID string `json:"id"`
+}
+
+func Index(database *sql.DB, dataDirectory, translationID string) (ContentIndex, error) {
+	packagePath, err := installedPackagePath(database, dataDirectory, translationID)
+	if err != nil {
+		return ContentIndex{}, err
+	}
+	packageDB, err := openPackageDatabase(packagePath)
+	if err != nil {
+		return ContentIndex{}, err
+	}
+	defer packageDB.Close()
+
+	rows, err := packageDB.Query(`
+		SELECT books.book_id, books.name, verses.chapter
+		FROM books
+		JOIN verses ON verses.book_id = books.book_id
+		GROUP BY books.book_id, books.name, books.ordinal, verses.chapter
+		ORDER BY books.ordinal, verses.chapter
+	`)
+	if err != nil {
+		return ContentIndex{}, fmt.Errorf("query installed Bible content index: %w", err)
+	}
+	defer rows.Close()
+
+	index := ContentIndex{Books: make([]ContentIndexBook, 0)}
+	bookPositions := make(map[string]int)
+	for rows.Next() {
+		var bookCode string
+		var bookName string
+		var chapter int
+		if err := rows.Scan(&bookCode, &bookName, &chapter); err != nil {
+			return ContentIndex{}, fmt.Errorf("read installed Bible content index: %w", err)
+		}
+		position, exists := bookPositions[bookCode]
+		if !exists {
+			position = len(index.Books)
+			bookPositions[bookCode] = position
+			index.Books = append(index.Books, ContentIndexBook{
+				ID:       bookCode,
+				Title:    bookName,
+				Chapters: make([]ContentIndexEntry, 0),
+			})
+		}
+		index.Books[position].Chapters = append(index.Books[position].Chapters,
+			ContentIndexEntry{ID: strconv.Itoa(chapter)})
+	}
+	if err := rows.Err(); err != nil {
+		return ContentIndex{}, fmt.Errorf("read installed Bible content index: %w", err)
+	}
+	if len(index.Books) == 0 {
+		return ContentIndex{}, fmt.Errorf("installed Bible package has no indexed content")
+	}
+	return index, nil
+}
+
 func ChapterVerses(database *sql.DB, dataDirectory, translationID, bookCode string, chapter int) ([]int, error) {
 	if chapter < 1 {
 		return nil, fmt.Errorf("chapter must be a positive integer")

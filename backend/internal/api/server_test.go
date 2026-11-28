@@ -35,6 +35,10 @@ func (p testBibleProvider) GetPassage(context.Context, string, string) (json.Raw
 	return p.passage, p.err
 }
 
+func (testBibleProvider) GetIndex(context.Context, string) (json.RawMessage, error) {
+	return json.RawMessage(`{"books":[{"id":"GEN","title":"Genesis","chapters":[{"id":"1"}]}]}`), nil
+}
+
 func (p testBibleProvider) ListChapterVerses(context.Context, string, string, int) ([]int, error) {
 	return p.verses, p.err
 }
@@ -129,6 +133,37 @@ func TestChapterVersesReturnsChapterSpecificOptions(t *testing.T) {
 	}
 	if got, want := response.Body.String(), "{\"verses\":[1,2,3,4]}\n"; got != want {
 		t.Fatalf("body = %q, want %q", got, want)
+	}
+}
+
+func TestIndexReturnsTranslationSpecificBookAndChapterIds(t *testing.T) {
+	handler := New(testDatabase{}, testBibleProvider{})
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(
+		http.MethodGet,
+		"/api/v1/bible/index?translationId=3034",
+		nil,
+	))
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if got, want := response.Body.String(), `{"books":[{"id":"GEN","title":"Genesis","chapters":[{"id":"1"}]}]}`; got != want {
+		t.Fatalf("body = %q, want %q", got, want)
+	}
+}
+
+func TestIndexRejectsUnsupportedTranslationIds(t *testing.T) {
+	handler := New(testDatabase{}, testBibleProvider{})
+	for _, path := range []string{
+		"/api/v1/bible/index",
+		"/api/v1/bible/index?translationId=unexpected",
+	} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("GET %s status = %d, want %d", path, response.Code, http.StatusBadRequest)
+		}
 	}
 }
 

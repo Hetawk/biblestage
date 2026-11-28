@@ -14,6 +14,7 @@ import {
 interface ProjectionOptions {
   passage: Ref<Passage | null>;
   secondaryPassage: Ref<Passage | null>;
+  reference: Ref<string>;
   fontSize: Ref<number>;
   backgroundId: Ref<string>;
 }
@@ -24,6 +25,7 @@ export function useProjection(options: ProjectionOptions) {
   const supportsProjectionFullscreen = isTauri();
   const errorMessage = ref("");
   const state = computed<ProjectionState>(() => ({
+    reference: options.passage.value?.reference?.trim() || options.reference.value.trim(),
     content: options.passage.value?.content ?? "",
     secondaryContent: options.secondaryPassage.value?.content ?? "",
     fontSize: options.fontSize.value,

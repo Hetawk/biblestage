@@ -41,6 +41,7 @@ func NewHandler(database *sql.DB, dataDirectory, token string) (http.Handler, er
 	mux.HandleFunc("GET /v1/bible/packages", service.listPackages)
 	mux.HandleFunc("POST /v1/bible/packages/{packageID}/install", service.installPackage)
 	mux.HandleFunc("GET /v1/bible/installed", service.listInstalled)
+	mux.HandleFunc("GET /v1/bible/{translationID}/index", service.index)
 	mux.HandleFunc("GET /v1/bible/{translationID}/chapters/{bookCode}/{chapter}/verses", service.chapterVerses)
 	mux.HandleFunc("GET /v1/bible/{translationID}/passages/{reference}", service.passage)
 	return service.authorize(mux), nil
@@ -78,6 +79,15 @@ func (s *server) listInstalled(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, packages)
+}
+
+func (s *server) index(w http.ResponseWriter, r *http.Request) {
+	index, err := biblelibrary.Index(s.database, s.dataDirectory, r.PathValue("translationID"))
+	if err != nil {
+		s.failWithStatus(w, http.StatusNotFound, "read Bible content index", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, index)
 }
 
 func (s *server) installPackage(w http.ResponseWriter, r *http.Request) {

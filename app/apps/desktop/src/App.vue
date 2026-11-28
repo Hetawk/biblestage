@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 
       <main
         class="w-full"
-        :class="focusMode ? 'min-h-screen px-3 py-3 sm:px-4 lg:px-5' : 'min-h-[calc(100vh-4rem)] px-3 py-3 sm:px-4 lg:px-5'"
+        :class="focusMode ? 'min-h-screen px-3 pb-3 pt-16 sm:px-4 lg:px-5' : 'min-h-[calc(100vh-4rem)] px-3 py-3 sm:px-4 lg:px-5'"
       >
         <BibleWorkspace
           v-if="currentSection === 'Bible'"

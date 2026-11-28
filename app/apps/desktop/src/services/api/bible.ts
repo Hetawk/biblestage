@@ -14,6 +14,11 @@ export async function fetchPassage(reference: string, translationId: string): Pr
   );
 }
 
+export async function fetchBibleIndex(translationId: string): Promise<unknown> {
+  const query = new URLSearchParams({ translationId });
+  return getJson<unknown>(`/bible/index?${query}`);
+}
+
 export async function listChapterVerses(
   bookCode: string,
   chapter: number,
@@ -60,9 +65,10 @@ export async function listChapterVerses(
   return validateVerseNumbers(verses);
 }
 
-function validateVerseNumbers(verses: number[]): number[] {
+export function validateVerseNumbers(verses: unknown): number[] {
   if (
-    verses.length === 0
+    !Array.isArray(verses)
+    || verses.length === 0
     || verses.some((verse, index) =>
       !Number.isInteger(verse) || verse < 1 || (index > 0 && verse <= verses[index - 1]),
     )

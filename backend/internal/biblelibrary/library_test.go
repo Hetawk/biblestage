@@ -70,6 +70,21 @@ func TestPackageImportSupportsOfflineVerseLookupAndSearch(t *testing.T) {
 	if len(verses) != 36 || verses[0] != 1 || verses[len(verses)-1] != 36 {
 		t.Fatalf("unexpected John 3 verse index: %v", verses)
 	}
+	index, err := Index(database, dataDirectory, "local:web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var johnIndex *ContentIndexBook
+	for position := range index.Books {
+		if index.Books[position].ID == "JHN" {
+			johnIndex = &index.Books[position]
+			break
+		}
+	}
+	if johnIndex == nil || len(johnIndex.Chapters) != 2 ||
+		johnIndex.Chapters[0].ID != "1" || johnIndex.Chapters[1].ID != "3" {
+		t.Fatalf("unexpected local Bible content index for John: %#v", johnIndex)
+	}
 
 	passage, err := Passage(database, dataDirectory, "local:web", "JHN.3.16-17")
 	if err != nil {

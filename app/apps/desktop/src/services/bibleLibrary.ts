@@ -1,5 +1,10 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { fetchPassage, listChapterVerses } from "./api/bible";
+import {
+  fetchBibleIndex,
+  fetchPassage,
+  listChapterVerses,
+  validateVerseNumbers,
+} from "./api/bible";
 import type { BiblePackageSummary, Passage, Translation } from "../types/bible";
 
 export function isDesktopApp(): boolean {
@@ -40,13 +45,24 @@ export async function getChapterVerseNumbers(
     if (!isTauri()) {
       throw new Error("Offline Bible reading is available in the BibleStage desktop app.");
     }
-    return invoke<number[]>("get_bible_chapter_verses", {
+    const verses = await invoke<unknown>("get_bible_chapter_verses", {
       translationId,
       bookCode,
       chapter,
     });
+    return validateVerseNumbers(verses);
   }
   return listChapterVerses(bookCode, chapter, translationId);
+}
+
+export async function fetchTranslationIndex(translationId: string): Promise<unknown> {
+  if (translationId.startsWith("local:")) {
+    if (!isTauri()) {
+      throw new Error("Offline Bible indexes are available in the BibleStage desktop app.");
+    }
+    return invoke<unknown>("get_bible_index", { translationId });
+  }
+  return fetchBibleIndex(translationId);
 }
 
 export async function loadPassage(
