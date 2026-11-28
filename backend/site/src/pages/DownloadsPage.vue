@@ -20,14 +20,12 @@ const detectedPlatform = ref<DownloadPlatform | null>(null);
 const detectedArchitecture = ref<DownloadArchitecture | null>(null);
 const selectedPlatform = ref<DownloadPlatform | null>(null);
 const selectedMacArchitecture = ref<DownloadArchitecture>("arm64");
+const selectedLinuxArchitecture = ref<DownloadArchitecture>("x64");
 const availablePlatforms = computed(() => {
   const platforms: DownloadPlatform[] = [];
 
   for (const artifact of latestRelease.value?.artifacts ?? []) {
-    if (
-      artifact.platform !== "Linux" &&
-      !platforms.includes(artifact.platform)
-    ) {
+    if (!platforms.includes(artifact.platform)) {
       platforms.push(artifact.platform);
     }
   }
@@ -46,6 +44,12 @@ const selectedArtifact = computed(() => {
       matchesArchitecture(artifact, selectedMacArchitecture.value),
     ) ?? null;
   }
+  if (selectedPlatform.value === "Linux") {
+    return latestRelease.value?.artifacts.find((artifact) =>
+      artifact.platform === "Linux" &&
+      matchesArchitecture(artifact, selectedLinuxArchitecture.value),
+    ) ?? null;
+  }
   return null;
 });
 const otherReleases = computed(() => catalog.value.releases.slice(1));
@@ -60,7 +64,10 @@ onMounted(() => {
 
   void detectDownloadArchitecture(navigatorWithHints.userAgentData).then((architecture) => {
     detectedArchitecture.value = architecture;
-    if (architecture) selectedMacArchitecture.value = architecture;
+    if (architecture) {
+      selectedMacArchitecture.value = architecture;
+      selectedLinuxArchitecture.value = architecture;
+    }
   });
 });
 
@@ -91,7 +98,17 @@ function releaseNotesUrl(version: string): string {
 }
 
 function platformLabel(platform: DownloadPlatform): string {
-  return platform === "macOS" ? "macOS" : "Windows";
+  return platform;
+}
+
+function downloadTargetLabel(): string {
+  if (selectedPlatform.value === "macOS") {
+    return selectedMacArchitecture.value === "arm64" ? "Apple Silicon Mac" : "Intel Mac";
+  }
+  if (selectedPlatform.value === "Linux") {
+    return `Linux ${selectedLinuxArchitecture.value === "arm64" ? "ARM64" : "x64"} AppImage`;
+  }
+  return "Windows x64";
 }
 </script>
 
@@ -151,7 +168,7 @@ function platformLabel(platform: DownloadPlatform): string {
         </h1>
         <p class="mt-4 max-w-xl text-sm leading-6 text-muted sm:text-base sm:leading-7">
           Prepare Bible passages for study, teaching, worship, and projection with a focused desktop workspace.
-          Free to use on macOS and Windows.
+          Free to use on macOS, Windows, and Linux.
         </p>
 
         <div class="mt-7">
@@ -170,6 +187,34 @@ function platformLabel(platform: DownloadPlatform): string {
               :aria-pressed="selectedPlatform === platform"
               @click="selectedPlatform = platform"
             >
+              <svg
+                v-if="platform === 'macOS'"
+                class="h-4 w-4 shrink-0 fill-current"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5Zm-2.5 15h19l-1.4 2H3.9l-1.4-2Z" />
+              </svg>
+              <svg
+                v-else-if="platform === 'Windows'"
+                class="h-4 w-4 shrink-0 fill-current"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M3 5.2 10.1 4v7H3V5.2Zm8.7-1.5L21 2v9h-9.3V3.7ZM3 12.5h7.1v7L3 18.3v-5.8Zm8.7 0H21v9.1l-9.3-1.5v-7.6Z" />
+              </svg>
+              <svg
+                v-else
+                class="h-4 w-4 shrink-0 fill-none stroke-current"
+                viewBox="0 0 24 24"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="m7 9 3 3-3 3m6 0h4" />
+              </svg>
               {{ platformLabel(platform) }}
               <span
                 v-if="detectedPlatform === platform"
@@ -240,6 +285,53 @@ function platformLabel(platform: DownloadPlatform): string {
           </p>
         </div>
 
+        <div v-else-if="selectedPlatform === 'Linux'" class="mt-6">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-gold-dark">
+            Select your Linux processor
+          </p>
+          <div class="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose Linux processor">
+            <button
+              class="rounded-lg border px-3 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-dark"
+              :class="selectedLinuxArchitecture === 'x64'
+                ? 'border-gold bg-gold/10'
+                : 'border-border hover:border-gold/50'"
+              type="button"
+              :aria-pressed="selectedLinuxArchitecture === 'x64'"
+              @click="selectedLinuxArchitecture = 'x64'"
+            >
+              <span class="block text-sm font-semibold">x64</span>
+              <span class="mt-1 block text-xs text-muted">Most desktop PCs</span>
+              <span
+                v-if="detectedArchitecture === 'x64'"
+                class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
+              >
+                Detected
+              </span>
+            </button>
+            <button
+              class="rounded-lg border px-3 py-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-dark"
+              :class="selectedLinuxArchitecture === 'arm64'
+                ? 'border-gold bg-gold/10'
+                : 'border-border hover:border-gold/50'"
+              type="button"
+              :aria-pressed="selectedLinuxArchitecture === 'arm64'"
+              @click="selectedLinuxArchitecture = 'arm64'"
+            >
+              <span class="block text-sm font-semibold">ARM64</span>
+              <span class="mt-1 block text-xs text-muted">64-bit ARM devices</span>
+              <span
+                v-if="detectedArchitecture === 'arm64'"
+                class="mt-2 inline-block text-[10px] font-bold uppercase tracking-wide text-gold-dark"
+              >
+                Detected
+              </span>
+            </button>
+          </div>
+          <p v-if="!detectedArchitecture" class="mt-2 text-xs leading-5 text-muted">
+            Choose the processor architecture used by your Linux device.
+          </p>
+        </div>
+
         <div v-if="selectedArtifact" class="mt-6 border-t border-border pt-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-sm font-semibold">
@@ -254,11 +346,12 @@ function platformLabel(platform: DownloadPlatform): string {
             :href="selectedArtifact.url"
             :download="selectedArtifact.fileName"
           >
-            Download for {{ selectedPlatform === "macOS"
-              ? selectedMacArchitecture === "arm64" ? "Apple Silicon Mac" : "Intel Mac"
-              : "Windows x64" }}
+            Download for {{ downloadTargetLabel() }}
             <span aria-hidden="true">↓</span>
           </a>
+          <p v-if="selectedPlatform === 'Linux'" class="mt-3 text-xs leading-5 text-muted">
+            Make the downloaded AppImage executable before opening it. Signed in-app updates are supported.
+          </p>
           <details class="mt-4 text-xs text-muted">
             <summary class="cursor-pointer font-semibold hover:text-ink">Verify this download</summary>
             <p class="mt-2 break-all font-mono leading-5">SHA-256: {{ selectedArtifact.sha256 }}</p>
@@ -269,7 +362,7 @@ function platformLabel(platform: DownloadPlatform): string {
           This processor build is not included in the latest release. Choose another available processor or operating system.
         </p>
         <p v-else class="mt-6 rounded-lg border border-border bg-paper p-4 text-sm leading-6 text-muted" role="status">
-          Choose macOS or Windows above to view the matching installer.
+          Choose macOS, Windows, or Linux above to view the matching download.
         </p>
       </div>
     </section>

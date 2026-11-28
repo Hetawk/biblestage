@@ -55,6 +55,26 @@ describe("public release catalogue", () => {
     expect(catalog.issues).toEqual([]);
   });
 
+  it("publishes verified Linux AppImage artifacts", () => {
+    const linuxRelease: ProductRelease = {
+      ...readyRelease,
+      artifacts: [
+        {
+          ...readyRelease.artifacts[0]!,
+          platform: "Linux",
+          architecture: "aarch64",
+          fileName: "BibleStage_aarch64.AppImage",
+          url: "https://downloads.example.com/BibleStage_aarch64.AppImage",
+        },
+      ],
+    };
+
+    const catalog = getPublicReleaseCatalog([linuxRelease]);
+    expect(catalog.artifacts[0]?.platform).toBe("Linux");
+    expect(catalog.artifacts[0]?.architecture).toBe("aarch64");
+    expect(catalog.issues).toEqual([]);
+  });
+
   it("withholds the whole release and reports incomplete artifact metadata", () => {
     const release: ProductRelease = {
       ...readyRelease,

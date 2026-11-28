@@ -1,4 +1,4 @@
-export type DownloadPlatform = "macOS" | "Windows";
+export type DownloadPlatform = "macOS" | "Windows" | "Linux";
 export type DownloadArchitecture = "arm64" | "x64";
 
 export interface UserAgentArchitectureHints {
@@ -8,8 +8,10 @@ export interface UserAgentArchitectureHints {
 }
 
 export function detectDownloadPlatform(userAgent: string): DownloadPlatform | null {
+  if (/android|iphone|ipad|ipod/i.test(userAgent)) return null;
   if (/windows/i.test(userAgent)) return "Windows";
   if (/macintosh|mac os x/i.test(userAgent)) return "macOS";
+  if (/linux/i.test(userAgent)) return "Linux";
   return null;
 }
 

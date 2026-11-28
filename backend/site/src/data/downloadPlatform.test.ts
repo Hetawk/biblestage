@@ -36,7 +36,12 @@ describe("detectDownloadPlatform", () => {
     expect(detectDownloadPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")).toBe("macOS");
   });
 
-  it("does not recommend a desktop installer for unrecognized platforms", () => {
-    expect(detectDownloadPlatform("Mozilla/5.0 (X11; Linux x86_64)")).toBeNull();
+  it("recommends Linux for Linux desktop browsers", () => {
+    expect(detectDownloadPlatform("Mozilla/5.0 (X11; Linux x86_64)")).toBe("Linux");
+  });
+
+  it("does not recommend a desktop installer for mobile browsers", () => {
+    expect(detectDownloadPlatform("Mozilla/5.0 (Linux; Android 14)")).toBeNull();
+    expect(detectDownloadPlatform("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBeNull();
   });
 });

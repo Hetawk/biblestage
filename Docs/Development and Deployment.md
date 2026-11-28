@@ -100,14 +100,20 @@ the database, firewall, or domain automatically.
 
 Pushing a `v*` tag starts the
 [desktop release workflow](../.github/workflows/desktop-release.yml). It builds
-separate macOS Apple Silicon and Intel DMG installers and a Windows x64
-installer, updater archives and signatures, a `latest.json` update manifest,
-and `SHA256SUMS.txt`, then publishes the files to GitHub Releases. In-app
-updates are verified with the Tauri updater key; its private key is kept out of
-the repository and supplied to GitHub Actions as `TAURI_SIGNING_PRIVATE_KEY`.
-Keep the local backup of that key secure. These updater signatures are separate
-from Apple Developer ID and Windows Authenticode signing; the installers may
-still show an operating-system security prompt.
+separate macOS Apple Silicon and Intel DMG installers, a Windows x64 installer,
+and Linux x64 and ARM64 AppImages. It also publishes updater signatures, a
+`latest.json` update manifest, and `SHA256SUMS.txt` to GitHub Releases. Linux
+AppImages use Tauri's signed updater format and can update in-app. They are
+built on Ubuntu 22.04 for broad compatibility; users may need to allow the
+downloaded AppImage to execute. The app icon bundle includes macOS `.icns`,
+Windows `.ico`, and PNG assets for Linux.
+
+In-app updates are verified with the Tauri updater key; its private key is kept
+out of the repository and supplied to GitHub Actions as
+`TAURI_SIGNING_PRIVATE_KEY`. Keep the local backup of that key secure. These
+updater signatures are separate from Apple Developer ID and Windows
+Authenticode signing; the macOS and Windows installers may still show an
+operating-system security prompt.
 
 The first release with updater support requires a one-time manual installation
 for users on earlier builds. After that, users can opt into automatic update

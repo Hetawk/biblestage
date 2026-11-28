@@ -27,6 +27,7 @@ preview it, and present it live.
 
 - **macOS** — Apple Silicon and Intel
 - **Windows** — 64-bit
+- **Linux** — x64 and ARM64 (AppImage)
 
 Installers and SHA-256 checksums are published on the
 [Downloads page](https://biblestage.ekddigital.com/downloads) and in

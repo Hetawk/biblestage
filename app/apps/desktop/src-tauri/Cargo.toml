@@ -1,6 +1,6 @@
 [package]
 name = "biblestage"
-version = "0.1.1"
+version = "0.1.2"
 description = "BibleStage presentation workspace"
 authors = ["BibleStage"]
 edition = "2021"

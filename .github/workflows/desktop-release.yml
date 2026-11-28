@@ -41,6 +41,20 @@ jobs:
             tauri_target: x86_64-pc-windows-msvc
             tauri_args: --bundles nsis
             artifact_paths: app/apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe*
+          - platform: Linux x64
+            artifact_name: linux-x64
+            os: ubuntu-22.04
+            rust_targets: x86_64-unknown-linux-gnu
+            tauri_target: x86_64-unknown-linux-gnu
+            tauri_args: --bundles appimage
+            artifact_paths: app/apps/desktop/src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage/*.AppImage*
+          - platform: Linux ARM64
+            artifact_name: linux-arm64
+            os: ubuntu-22.04-arm
+            rust_targets: aarch64-unknown-linux-gnu
+            tauri_target: aarch64-unknown-linux-gnu
+            tauri_args: --bundles appimage
+            artifact_paths: app/apps/desktop/src-tauri/target/aarch64-unknown-linux-gnu/release/bundle/appimage/*.AppImage*
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +68,23 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            build-essential \
+            curl \
+            file \
+            libayatana-appindicator3-dev \
+            libfuse2 \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            librsvg2-dev \
+            patchelf \
+            wget
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -90,9 +121,9 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
-          node <<'NODE'
-          const fs = require("node:fs/promises");
-          const path = require("node:path");
+          node --input-type=module <<'NODE'
+          import * as fs from "node:fs/promises";
+          import * as path from "node:path";
 
           async function listFiles(directory) {
             const entries = await fs.readdir(directory, { withFileTypes: true });
@@ -123,46 +154,58 @@ jobs:
             {
               folder: "desktop-macos-arm64",
               platform: "darwin-aarch64",
-              archiveName: `BibleStage_${version}_aarch64.app.tar.gz`,
+              updateAssetName: `BibleStage_${version}_aarch64.app.tar.gz`,
+              updateExtension: ".app.tar.gz",
               dmgName: `BibleStage_${version}_aarch64.dmg`,
             },
             {
               folder: "desktop-macos-x64",
               platform: "darwin-x86_64",
-              archiveName: `BibleStage_${version}_x64.app.tar.gz`,
+              updateAssetName: `BibleStage_${version}_x64.app.tar.gz`,
+              updateExtension: ".app.tar.gz",
               dmgName: `BibleStage_${version}_x64.dmg`,
             },
             {
               folder: "desktop-windows-x64",
               platform: "windows-x86_64",
-              archiveName: `BibleStage_${version}_x64-setup.exe`,
+              updateAssetName: `BibleStage_${version}_x64-setup.exe`,
+              updateExtension: ".exe",
+            },
+            {
+              folder: "desktop-linux-x64",
+              platform: "linux-x86_64",
+              updateAssetName: `BibleStage_${version}_x64.AppImage`,
+              updateExtension: ".AppImage",
+            },
+            {
+              folder: "desktop-linux-arm64",
+              platform: "linux-aarch64",
+              updateAssetName: `BibleStage_${version}_aarch64.AppImage`,
+              updateExtension: ".AppImage",
             },
           ];
           const platforms = {};
 
           for (const target of targets) {
             const files = await listFiles(path.join(releaseAssets, target.folder));
-            const isMac = target.platform.startsWith("darwin-");
-            const archive = await findOne(
+            const updaterBundle = await findOne(
               files,
-              (file) => isMac
-                ? file.endsWith(".app.tar.gz")
-                : file.endsWith(".exe"),
+              (file) => file.endsWith(target.updateExtension),
               `${target.platform} updater archive`,
             );
-            const signature = `${archive}.sig`;
+            const signature = `${updaterBundle}.sig`;
             await fs.access(signature);
 
-            const archivePath = path.join(releaseAssets, target.archiveName);
-            await fs.copyFile(archive, archivePath);
-            await fs.copyFile(signature, `${archivePath}.sig`);
+            const updaterPath = path.join(releaseAssets, target.updateAssetName);
+            await fs.copyFile(updaterBundle, updaterPath);
+            await fs.copyFile(signature, `${updaterPath}.sig`);
 
             if (target.dmgName) {
               const dmg = await findOne(files, (file) => file.endsWith(".dmg"), `${target.platform} DMG`);
               await fs.copyFile(dmg, path.join(releaseAssets, target.dmgName));
             }
 
-            const assetUrl = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(target.archiveName)}`;
+            const assetUrl = `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(target.updateAssetName)}`;
             platforms[target.platform] = {
               signature: (await fs.readFile(signature, "utf8")).trim(),
               url: assetUrl,
