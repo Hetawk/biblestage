@@ -1,6 +1,7 @@
 // Runtime validation coverage for Bible API requests.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchPassage, listTranslations } from "./bible";
+import { getJson } from "./http";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,5 +39,26 @@ describe("Bible API client", () => {
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
     expect(requestUrl.pathname).toBe("/api/v1/bible/passages/JHN.3.16-18");
     expect(requestUrl.searchParams.get("translationId")).toBe("3034");
+  });
+});
+
+describe("API base fallback", () => {
+  it("falls back to the production API after a local network failure", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "ok" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getJson<{ status: string }>("/health")).resolves.toEqual({ status: "ok" });
+
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      "https://biblestage.ekddigital.com/api/v1/health",
+    );
   });
 });

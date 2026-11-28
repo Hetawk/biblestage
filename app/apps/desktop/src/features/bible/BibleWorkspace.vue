@@ -35,7 +35,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
       </div>
     </section>
 
-    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_560px]">
       <section class="grid min-w-0 gap-4" aria-label="Bible passage reader">
         <PassageLookup
           v-model:reference="reader.reference.value"

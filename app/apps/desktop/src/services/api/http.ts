@@ -12,11 +12,28 @@ export const apiBase = (
 ).replace(/\/$/, "");
 
 export async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${apiBase}${path}`);
+  const response = await requestJson(path);
   if (!response.ok) {
     throw new Error(await readErrorMessage(response));
   }
   return (await response.json()) as T;
+}
+
+async function requestJson(path: string): Promise<Response> {
+  try {
+    return await fetch(`${apiBase}${path}`);
+  } catch (error) {
+    const canFallbackToProduction =
+      import.meta.env.DEV &&
+      !import.meta.env.VITE_API_BASE_URL &&
+      apiBase === localApi;
+
+    if (!canFallbackToProduction) {
+      throw error;
+    }
+
+    return fetch(`${productionApi}${path}`);
+  }
 }
 
 async function readErrorMessage(response: Response): Promise<string> {

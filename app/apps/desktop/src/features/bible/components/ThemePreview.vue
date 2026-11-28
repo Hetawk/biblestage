@@ -32,14 +32,14 @@ const activeBackground = computed(
         :style="{ background: activeBackground.cssBackground }"
       />
       <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/20" />
-      <div class="relative flex min-h-64 flex-col justify-between gap-4 p-4 sm:min-h-72 sm:p-5">
+      <div class="relative flex min-h-[280px] flex-col justify-between gap-4 p-4 sm:min-h-[320px] sm:p-5">
         <div class="flex items-center justify-between gap-2">
           <span class="rounded-full border border-white/20 bg-ink/55 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
             Audience slide preview
           </span>
           <img class="size-8 object-contain drop-shadow" src="/BibleStage-Logo.png" alt="" />
         </div>
-        <div class="mx-auto max-h-48 w-full max-w-[270px] overflow-y-auto rounded-xl border border-white/15 bg-ink/95 px-3 py-3 text-center shadow-2xl backdrop-blur-md">
+        <div class="mx-auto max-h-56 w-full overflow-y-auto rounded-xl border border-white/15 bg-ink/95 px-5 py-4 text-center shadow-2xl backdrop-blur-md">
           <p class="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-light">
             {{ passage?.reference ?? "Scripture preview" }}
           </p>
