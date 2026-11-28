@@ -4,7 +4,7 @@
       <div>
         <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85">
           <span class="size-1.5 rounded-full bg-[#d2a35a]"></span>
-          macOS and Windows apps · Free to use
+          macOS, Windows, and Linux apps · Free to use
         </p>
         <h1 class="mt-7 max-w-2xl font-display text-5xl leading-[1.04] font-medium tracking-tight sm:text-6xl lg:text-7xl">
           Prepare and <span class="text-[#e1ba7c]">present Bible passages.</span>

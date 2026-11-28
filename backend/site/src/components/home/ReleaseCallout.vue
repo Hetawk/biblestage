@@ -9,7 +9,7 @@ import { RouterLink } from "vue-router";
         <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#d9c090]">Desktop apps</p>
         <h2 class="mt-3 max-w-2xl font-display text-3xl leading-tight sm:text-4xl">Ready for your next presentation?</h2>
         <p class="mt-4 max-w-2xl text-sm leading-6 text-white/70">
-          Get BibleStage for macOS or Windows.
+          Get BibleStage for macOS, Windows, and Linux.
         </p>
       </div>
       <RouterLink

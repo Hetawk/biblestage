@@ -174,7 +174,15 @@ function downloadTargetLabel(): string {
           Free to use on macOS, Windows, and Linux.
         </p>
 
-        <div class="mt-7">
+        <RouterLink
+          class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-gold-dark underline decoration-gold/50 underline-offset-4 transition hover:decoration-gold-dark focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-dark"
+          to="/docs"
+        >
+          Learn how to use BibleStage
+          <span aria-hidden="true">→</span>
+        </RouterLink>
+
+        <div class="mt-5">
           <p class="text-xs font-bold uppercase tracking-[0.14em] text-gold-dark">
             Choose your operating system
           </p>

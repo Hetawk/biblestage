@@ -2,7 +2,7 @@
   <section id="availability" class="scroll-mt-28 border-t border-border pt-10" aria-labelledby="availability-title">
     <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">05 · App information</p>
     <h2 id="availability-title" class="mt-3 font-display text-3xl leading-tight sm:text-4xl">
-      BibleStage for macOS and Windows
+      BibleStage for macOS, Windows, and Linux
     </h2>
 
     <div class="mt-6 grid gap-5 md:grid-cols-2">
@@ -11,6 +11,7 @@
         <ul class="mt-3 list-disc space-y-2 pl-5 text-base leading-7 text-muted">
           <li>Separate macOS installers for Apple Silicon and Intel Macs; choose the one for your processor.</li>
           <li>A native installer for 64-bit Windows computers.</li>
+          <li>Linux AppImages for x64 and ARM64; make the downloaded file executable before opening it.</li>
           <li>Passage lookup and edition-specific book, chapter, and verse navigation.</li>
           <li>Live projection window, adjustable text, and locally bundled backgrounds.</li>
           <li>Offline reading for installed Bible packages.</li>
