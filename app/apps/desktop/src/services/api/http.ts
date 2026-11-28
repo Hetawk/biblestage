@@ -4,6 +4,13 @@ interface ApiErrorBody {
   };
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 const localApi = "http://127.0.0.1:8787/api/v1";
 const productionApi = "https://biblestage.ekddigital.com/api/v1";
 
@@ -14,7 +21,7 @@ export const apiBase = (
 export async function getJson<T>(path: string): Promise<T> {
   const response = await requestJson(path);
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response));
+    throw new ApiError(await readErrorMessage(response), response.status);
   }
   return (await response.json()) as T;
 }

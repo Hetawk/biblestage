@@ -18,8 +18,8 @@ const fontSize = defineModel<number>({ required: true });
 <template>
   <div class="min-w-36">
     <div class="mb-1 flex items-center justify-between gap-2">
-      <label class="text-[10px] font-medium text-subtle" :for="id">{{ label }}</label>
-      <output class="font-mono text-[10px] tabular-nums text-gold-light" :for="id">
+      <label class="text-xs font-medium text-subtle" :for="id">{{ label }}</label>
+      <output class="font-mono text-xs tabular-nums text-gold-light" :for="id">
         {{ fontSize }} px
       </output>
     </div>

@@ -1,6 +1,6 @@
 // Runtime validation coverage for Bible API requests.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPassage, listTranslations } from "./bible";
+import { fetchPassage, listChapterVerses, listTranslations } from "./bible";
 import { getJson } from "./http";
 
 afterEach(() => {
@@ -56,6 +56,34 @@ describe("Bible API client", () => {
     const requestUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));
     expect(requestUrl.pathname).toBe("/api/v1/bible/passages/JHN.3.16-18");
     expect(requestUrl.searchParams.get("translationId")).toBe("3034");
+  });
+
+  it("falls back to the public-domain KJV chapter index when the API route is missing", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("not found", { status: 404 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ verses: [{ verse: 1 }, { verse: 2 }, { verse: 3 }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listChapterVerses("JHN", 3, "bibleapi:kjv")).resolves.toEqual([1, 2, 3]);
+    expect(new URL(String(fetchMock.mock.calls[1]?.[0])).href).toBe(
+      "https://bible-api.com/data/kjv/JHN/3",
+    );
+  });
+
+  it("does not use the KJV fallback for other translations", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response("not found", { status: 404 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(listChapterVerses("JHN", 3, "3034")).rejects.toThrow("Request failed (404)");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

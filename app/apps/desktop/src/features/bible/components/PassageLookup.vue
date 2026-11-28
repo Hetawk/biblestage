@@ -125,47 +125,47 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
 </script>
 
 <template>
-  <section class="rounded-xl border border-white/10 bg-surface p-5 shadow-xl shadow-black/5 sm:p-6">
+  <section class="rounded-xl border border-white/10 bg-surface p-4 shadow-xl shadow-black/5 sm:p-5">
     <div class="flex items-start justify-between">
       <div>
-        <p class="font-mono text-[9px] uppercase tracking-[0.18em] text-gold-light">Passage lookup</p>
-        <h2 class="mt-1.5 font-display text-xl font-medium">Open a passage</h2>
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-light">Passage lookup</p>
+        <h2 class="mt-1 font-display text-lg font-medium">Open a passage</h2>
       </div>
       <span class="font-mono text-xs text-muted">01</span>
     </div>
 
-    <form class="mt-5" @submit.prevent="emit('submit')">
-      <fieldset class="mb-4 grid grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))] gap-2" aria-label="Browse passage">
-        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="book">
+    <form class="mt-3" @submit.prevent="emit('submit')">
+      <fieldset class="mb-3 grid grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))] gap-2" aria-label="Browse passage">
+        <label class="grid min-w-0 gap-1 text-xs font-semibold text-subtle" for="book">
           Book
           <select
             id="book"
             v-model="selectedBookCode"
-            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
           >
             <option v-for="book in bibleBooks" :key="book.code" :value="book.code">
               {{ book.name }}
             </option>
           </select>
         </label>
-        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="chapter">
+        <label class="grid min-w-0 gap-1 text-xs font-semibold text-subtle" for="chapter">
           Chapter
           <select
             id="chapter"
             v-model="selectedChapter"
-            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
           >
             <option v-for="chapter in chapterOptions" :key="chapter" :value="String(chapter)">
               {{ chapter }}
             </option>
           </select>
         </label>
-        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="verse">
+        <label class="grid min-w-0 gap-1 text-xs font-semibold text-subtle" for="verse">
           Verse
           <select
             id="verse"
             v-model="selectedVerse"
-            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
             :disabled="chapterIndexLoading || verseOptions.length === 0"
           >
             <option v-for="verse in verseOptions" :key="verse" :value="String(verse)">
@@ -174,14 +174,14 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
           </select>
         </label>
       </fieldset>
-      <p v-if="chapterIndexLoading" class="mb-3 text-[10px] text-muted" role="status">
+      <p v-if="chapterIndexLoading" class="mb-2 text-xs text-muted" role="status">
         Loading verse numbers for this chapter…
       </p>
-      <p v-else-if="chapterIndexError" class="mb-3 text-[10px] leading-4 text-danger" role="status">
+      <p v-else-if="chapterIndexError" class="mb-2 text-xs leading-4 text-danger" role="status">
         {{ chapterIndexError }} You can still enter a USFM reference below.
       </p>
 
-      <label class="mb-2 block text-[11px] font-semibold text-subtle" for="reference">
+      <label class="mb-1.5 block text-xs font-semibold text-subtle" for="reference">
         Or enter a reference
       </label>
       <div class="flex flex-col gap-2 sm:flex-row">
@@ -192,13 +192,13 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
           <input
             id="reference"
             v-model="reference"
-            class="h-10 w-full rounded-md border border-[#625642] bg-ink pl-10 pr-3 font-mono text-xs text-text outline-none transition placeholder:text-muted focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            class="h-11 w-full rounded-md border border-[#625642] bg-ink pl-10 pr-3 font-mono text-sm text-text outline-none transition placeholder:text-muted focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
             autocomplete="off"
             placeholder="JHN.3.16-18"
           />
         </div>
         <button
-          class="inline-flex h-10 items-center justify-center gap-3 rounded-md bg-gold px-4 text-xs font-bold text-ink transition hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light disabled:cursor-wait disabled:opacity-65"
+          class="inline-flex h-11 items-center justify-center gap-3 rounded-md bg-gold px-4 text-sm font-bold text-ink transition hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light disabled:cursor-wait disabled:opacity-65"
           type="submit"
           :disabled="loading"
         >
@@ -207,12 +207,12 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
         </button>
       </div>
 
-      <div class="mt-4 grid gap-2 sm:grid-cols-[90px_minmax(0,1fr)] sm:items-center">
-        <label class="text-[11px] font-semibold text-subtle" for="translation">Translation</label>
+      <div class="mt-3 grid gap-1.5 sm:grid-cols-[90px_minmax(0,1fr)] sm:items-center">
+        <label class="text-xs font-semibold text-subtle" for="translation">Translation</label>
         <select
           id="translation"
           v-model="translationId"
-          class="h-10 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none transition focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+          class="h-10 rounded-md border border-[#625642] bg-ink px-3 text-sm text-subtle outline-none transition focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
         >
           <option v-if="!hasKJV" value="bibleapi:kjv">KJV · King James Version</option>
           <option
@@ -224,22 +224,22 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
           </option>
         </select>
       </div>
-      <p class="mt-3 text-[11px] text-muted">
-        Try <code class="font-mono text-[10px] text-gold-light">JHN.3.16</code> or
-        <code class="font-mono text-[10px] text-gold-light">1CO.13.4-7</code>.
+      <p class="mt-2 text-xs text-muted">
+        Try <code class="font-mono text-[11px] text-gold-light">JHN.3.16</code> or
+        <code class="font-mono text-[11px] text-gold-light">1CO.13.4-7</code>.
       </p>
 
-      <details class="mt-4 border-t border-white/10 pt-3">
-        <summary class="cursor-pointer text-[11px] font-semibold text-subtle hover:text-text">
+      <details class="mt-3 border-t border-white/10 pt-2.5">
+        <summary class="cursor-pointer text-xs font-semibold text-subtle hover:text-text">
           Add a second language
         </summary>
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <label class="grid gap-1.5 text-[10px] font-medium text-subtle" for="secondary-language">
+          <label class="grid gap-1 text-xs font-medium text-subtle" for="secondary-language">
             Language
             <select
               id="secondary-language"
               v-model="secondaryLanguage"
-              class="h-9 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+              class="h-10 rounded-md border border-[#625642] bg-ink px-3 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
             >
               <option value="">Off</option>
               <option v-for="language in languages" :key="language.code" :value="language.code">
@@ -249,14 +249,14 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
           </label>
           <label
             v-if="secondaryLanguage"
-            class="grid gap-1.5 text-[10px] font-medium text-subtle"
+            class="grid gap-1 text-xs font-medium text-subtle"
             for="secondary-translation"
           >
             Translation
             <select
               id="secondary-translation"
               v-model="secondaryTranslationId"
-              class="h-9 rounded-md border border-[#625642] bg-ink px-3 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15 disabled:opacity-60"
+              class="h-10 rounded-md border border-[#625642] bg-ink px-3 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15 disabled:opacity-60"
               :disabled="loadingSecondaryTranslations || secondaryTranslations.length === 0"
             >
               <option v-if="loadingSecondaryTranslations" value="">Loading translations…</option>
@@ -272,22 +272,22 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
         </div>
         <p
           v-if="secondaryErrorMessage"
-          class="mt-2 text-[10px] leading-4 text-danger"
+          class="mt-2 text-xs leading-4 text-danger"
           role="status"
         >
           {{ secondaryErrorMessage }}
         </p>
-        <p class="mt-2 text-[10px] leading-4 text-muted">
+        <p class="mt-2 text-xs leading-4 text-muted">
           The selected reference will load in both translations, stacked on the slide.
         </p>
       </details>
 
       <div
         v-if="errorMessage"
-        class="mt-4 flex gap-2.5 rounded-md border border-danger/30 bg-danger/10 p-3 text-[11px] leading-5 text-text"
+        class="mt-3 flex gap-2.5 rounded-md border border-danger/30 bg-danger/10 p-3 text-xs leading-5 text-text"
         role="status"
       >
-        <span class="grid size-4 shrink-0 place-items-center rounded-full border border-danger text-[9px] font-mono text-danger" aria-hidden="true">
+        <span class="grid size-5 shrink-0 place-items-center rounded-full border border-danger text-[10px] font-mono text-danger" aria-hidden="true">
           !
         </span>
         <span>{{ errorMessage }}</span>

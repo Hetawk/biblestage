@@ -22,7 +22,7 @@ const activeBackground = computed(
 <template>
   <section class="overflow-hidden rounded-xl border border-white/10 bg-surface shadow-xl shadow-black/10">
     <figure
-      class="relative isolate aspect-video min-h-[280px] overflow-hidden"
+      class="relative isolate h-[clamp(220px,34vh,360px)] overflow-hidden"
       aria-label="Scripture slide preview"
     >
       <img
@@ -38,7 +38,7 @@ const activeBackground = computed(
       />
       <div class="absolute inset-0 bg-black/45" />
       <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
-      <div class="relative flex min-h-[280px] h-full flex-col items-center justify-center overflow-y-auto px-6 py-7 text-center sm:px-10 sm:py-9">
+      <div class="relative flex h-full flex-col items-center justify-center overflow-y-auto px-5 py-5 text-center sm:px-8 sm:py-6">
         <div v-if="passage?.content" class="w-full space-y-4 rounded-lg bg-black/35 px-4 py-4 shadow-xl backdrop-blur-[2px] sm:px-6 sm:py-5">
           <p
             v-if="passage.reference"
@@ -66,10 +66,10 @@ const activeBackground = computed(
       </div>
     </figure>
 
-    <div class="grid gap-4 border-t border-white/10 p-4">
+    <div class="grid gap-3 border-t border-white/10 p-3">
       <BackgroundPicker v-model="selectedBackgroundId" :backgrounds="backgroundPresets" />
       <TextScaleControl id="slide-text-size" v-model="fontSize" label="Slide text size" />
-      <p class="text-[10px] leading-4 text-muted">
+      <p class="text-[11px] leading-4 text-muted">
         Backgrounds are bundled locally for offline use. Photo credits are shown here; a dark overlay improves text contrast.
       </p>
     </div>

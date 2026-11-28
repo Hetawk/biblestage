@@ -14,19 +14,19 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
 
 <template>
   <div>
-    <section class="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <section class="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-gold-light">
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-light">
           Scripture workspace
         </p>
-        <h1 class="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+        <h1 class="mt-1 font-display text-2xl font-medium tracking-tight sm:text-3xl">
           Bible reader
         </h1>
-        <p class="mt-2 max-w-xl text-sm leading-6 text-subtle">
+        <p class="mt-1 max-w-xl text-xs leading-5 text-subtle sm:text-sm">
           Find a passage and prepare it for your next presentation.
         </p>
       </div>
-      <div class="flex items-center gap-2 rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 font-mono text-[9px] uppercase tracking-wider text-gold-light">
+      <div class="flex items-center gap-2 rounded-md border border-gold/25 bg-gold/10 px-2.5 py-2 font-mono text-[10px] uppercase tracking-wider text-gold-light">
         <span
           class="size-1.5 rounded-full"
           :class="reader.apiStatus.value === 'ready' ? 'bg-green' : 'bg-gold'"
@@ -35,8 +35,8 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
       </div>
     </section>
 
-    <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(400px,0.95fr)] 2xl:grid-cols-[minmax(0,1.1fr)_minmax(480px,0.9fr)]">
-      <section class="grid min-w-0 gap-4" aria-label="Bible passage reader">
+    <div class="grid items-start gap-3 xl:grid-cols-[minmax(0,1.05fr)_minmax(400px,0.95fr)] 2xl:grid-cols-[minmax(0,1.1fr)_minmax(480px,0.9fr)]">
+      <section class="grid min-w-0 content-start gap-3" aria-label="Bible passage reader">
         <PassageLookup
           v-model:reference="reader.reference.value"
           v-model:translation-id="reader.translationId.value"
@@ -60,7 +60,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
         />
       </section>
 
-      <aside class="grid gap-4">
+      <aside class="grid min-w-0 content-start gap-3">
         <ThemePreview
           v-model:font-size="reader.fontSize.value"
           :passage="reader.passage.value"
@@ -72,7 +72,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
       </aside>
     </div>
 
-    <footer class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-[10px] text-muted">
+    <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-[11px] text-muted">
       <span class="font-mono tracking-wider">BUILD 0.1.0</span>
       <span>Passage availability depends on provider access, licensing, and network availability.</span>
     </footer>

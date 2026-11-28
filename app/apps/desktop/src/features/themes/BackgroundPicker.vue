@@ -24,14 +24,14 @@ const selectedBackground = computed(() =>
 
 <template>
   <fieldset>
-    <legend class="mb-2 font-mono text-[9px] uppercase tracking-[0.14em] text-subtle">
+    <legend class="mb-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
       Background
     </legend>
-    <div class="mb-2 flex flex-wrap gap-1" role="group" aria-label="Filter backgrounds">
+    <div class="mb-1.5 flex flex-wrap gap-1" role="group" aria-label="Filter backgrounds">
       <button
         v-for="filter in filters"
         :key="filter.id"
-        class="rounded-md px-2 py-1 text-[9px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
+        class="rounded-md px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
         :class="activeFilter === filter.id ? 'bg-gold/15 text-gold-light' : 'text-muted hover:bg-white/5 hover:text-subtle'"
         :aria-pressed="activeFilter === filter.id"
         type="button"
@@ -40,7 +40,7 @@ const selectedBackground = computed(() =>
         {{ filter.label }}
       </button>
     </div>
-    <div class="grid max-h-60 grid-cols-3 gap-2 overflow-y-auto pr-1">
+    <div class="grid max-h-[8.25rem] auto-rows-[3.75rem] grid-cols-3 gap-1.5 overflow-y-auto pr-1">
       <button
         v-for="background in visibleBackgrounds"
         :key="background.id"
@@ -51,7 +51,7 @@ const selectedBackground = computed(() =>
         type="button"
         @click="selectedId = background.id"
       >
-        <div class="relative h-10 overflow-hidden sm:h-12">
+        <div class="relative h-8 overflow-hidden">
           <img
             v-if="background.imageSrc"
             class="size-full object-cover"
@@ -66,18 +66,18 @@ const selectedBackground = computed(() =>
           <div class="absolute inset-0 bg-black/35" />
           <span
             v-if="selectedId === background.id"
-            class="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-gold text-[9px] font-bold text-ink"
+            class="absolute right-1 top-1 grid size-4 place-items-center rounded-full bg-gold text-[10px] font-bold text-ink"
             aria-hidden="true"
           >
             ✓
           </span>
         </div>
-        <span class="block truncate bg-surface px-1.5 py-1 text-[9px] text-subtle sm:text-[10px]">
+        <span class="block truncate bg-surface px-1.5 py-0.5 text-[11px] leading-5 text-subtle">
           {{ background.label }}
         </span>
       </button>
     </div>
-    <p v-if="selectedBackground?.credit" class="mt-2 text-[9px] leading-4 text-muted">
+    <p v-if="selectedBackground?.credit" class="mt-1.5 text-[11px] leading-4 text-muted">
       Photo by {{ selectedBackground.credit.photographer }} · {{ selectedBackground.credit.license }} · stored locally
     </p>
   </fieldset>
