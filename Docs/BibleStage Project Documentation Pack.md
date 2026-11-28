@@ -241,8 +241,9 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-PREF-04 | The primary sidebar remains visible while workspace content scrolls and can scroll independently when its navigation exceeds the viewport. | MVP |
 | FR-PREF-05 | Start with a compact icon sidebar, allow expansion/collapse, and provide an exit-safe focus mode that hides navigation and app chrome while using the available screen. | MVP |
 | FR-PREF-06 | Fit reader text to the available panel while preserving the requested presentation size; if the passage cannot fit at the readable minimum, keep it reachable by scrolling rather than clipping it. | MVP |
+| FR-PREF-07 | Offer automatic update checks on first launch, allow the preference to be changed later, and notify users when a signed update is available. The user starts installation, sees download progress, and chooses when to restart. | MVP |
 | FR-WEB-01 | Public landing page explains BibleStage's purpose, features, supported platforms, system requirements, license, and how to get started. | P1 |
-| FR-WEB-02 | `/downloads` lists verified application releases by version and platform, with release notes, file size, checksum, and download links. | P1 |
+| FR-WEB-02 | `/downloads` features the latest verified release and its release notes, recommends the visitor's detected platform, allows switching supported platforms, and lists prior releases with file sizes, checksums, and download links. | P1 |
 | FR-WEB-03 | Publish Terms of Use, Privacy Policy, software license, and support/contact pages; obtain legal review for legal terms before launch. | P1 |
 | FR-WEB-04 | Serve the public pages at the production domain root and `/downloads` while preserving all existing `/api/v1` endpoints. | P1 |
 | FR-WEB-05 | List Bible version packages only when the exact text edition's redistribution rights are confirmed; show its version, language, license/attribution, and checksum. | P1 |
@@ -1014,7 +1015,7 @@ HTTPS with modern TLS for all cloud calls; certificate pinning optional for P2. 
 
 ### 11.3 Package and update integrity
 
-Ed25519-signed manifests, SHA-256 checks, signed application updates (Tauri updater), and reproducible release builds. The signing private key lives outside the repository in a hardware or CI secret store.
+Ed25519-signed manifests, SHA-256 checks, signed application updates (Tauri updater), and reproducible release builds. The public updater key is embedded in the app; the private key is backed up outside the repository and stored as a GitHub Actions secret. Never commit or log private signing material.
 
 ### 11.4 Licensing compliance
 

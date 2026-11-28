@@ -21,7 +21,14 @@ export interface PublicArtifact extends ReleaseArtifact {
   releasedAt: string;
 }
 
+export interface PublicRelease {
+  version: string;
+  releasedAt: string;
+  artifacts: PublicArtifact[];
+}
+
 export interface PublicReleaseCatalog {
+  releases: PublicRelease[];
   artifacts: PublicArtifact[];
   issues: string[];
 }
@@ -61,7 +68,7 @@ export const releases: ProductRelease[] = [
 ];
 
 export function getPublicReleaseCatalog(items: ProductRelease[]): PublicReleaseCatalog {
-  const artifacts: PublicArtifact[] = [];
+  const publicReleases: PublicRelease[] = [];
   const issues: string[] = [];
 
   for (const release of items) {
@@ -99,8 +106,22 @@ export function getPublicReleaseCatalog(items: ProductRelease[]): PublicReleaseC
       continue;
     }
 
-    artifacts.push(...releaseArtifacts);
+    publicReleases.push({
+      version: release.version,
+      releasedAt: release.releasedAt,
+      artifacts: releaseArtifacts,
+    });
   }
 
-  return { artifacts, issues };
+  publicReleases.sort(
+    (left, right) =>
+      Date.parse(right.releasedAt) - Date.parse(left.releasedAt) ||
+      right.version.localeCompare(left.version, undefined, { numeric: true }),
+  );
+
+  return {
+    releases: publicReleases,
+    artifacts: publicReleases.flatMap((release) => release.artifacts),
+    issues,
+  };
 }

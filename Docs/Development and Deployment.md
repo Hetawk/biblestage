@@ -101,9 +101,23 @@ the database, firewall, or domain automatically.
 Pushing a `v*` tag starts the
 [desktop release workflow](../.github/workflows/desktop-release.yml). It builds
 separate macOS Apple Silicon and Intel DMG installers and a Windows x64
-installer, generates `SHA256SUMS.txt`, and publishes the files to GitHub
-Releases. The current installers are not code-signed, so macOS or Windows may
-show a security prompt during installation.
+installer, updater archives and signatures, a `latest.json` update manifest,
+and `SHA256SUMS.txt`, then publishes the files to GitHub Releases. In-app
+updates are verified with the Tauri updater key; its private key is kept out of
+the repository and supplied to GitHub Actions as `TAURI_SIGNING_PRIVATE_KEY`.
+Keep the local backup of that key secure. These updater signatures are separate
+from Apple Developer ID and Windows Authenticode signing; the installers may
+still show an operating-system security prompt.
+
+The first release with updater support requires a one-time manual installation
+for users on earlier builds. After that, users can opt into automatic update
+checks at first launch, change the preference in About, review the available
+version and compact in-app progress, and restart when ready. The signed update
+bundle downloads and installs through the app; users do not need to find or open
+a separate installer file. Checks do not automatically download or install
+updates. Before the first updater-enabled release publishes `latest.json`, the
+app reports that update information is not available yet instead of showing a
+download error.
 
 ## Project conventions
 

@@ -1,3 +1,78 @@
+<script setup lang="ts">
+import { getVersion } from "@tauri-apps/api/app";
+import { isTauri } from "@tauri-apps/api/core";
+import { computed, onMounted, ref } from "vue";
+import {
+  checkForUpdates,
+  downloadAndInstallUpdate,
+  restartToFinishUpdate,
+  setAutomaticUpdateChecks,
+  useAppUpdater,
+} from "../updates/useAppUpdater";
+
+const isDesktopApp = isTauri();
+const appVersion = ref<string | null>(null);
+const appVersionError = ref<string | null>(null);
+const {
+  automaticChecksEnabled,
+  errorMessage,
+  preferenceError,
+  status,
+  update,
+} = useAppUpdater();
+
+onMounted(() => {
+  if (!isDesktopApp) return;
+
+  void getVersion()
+    .then((version) => {
+      appVersion.value = version;
+    })
+    .catch((error: unknown) => {
+      appVersionError.value =
+        error instanceof Error ? error.message : String(error);
+    });
+});
+
+const updateStatusLabel = computed(() => {
+  switch (status.value) {
+    case "checking":
+      return "Checking for updates…";
+    case "up-to-date":
+      return "BibleStage is up to date.";
+    case "unavailable":
+      return "No update release is published yet. Check again later.";
+    case "available":
+      return `Version ${update.value?.version ?? ""} is available.`;
+    case "downloading":
+      return "Downloading update…";
+    case "installing":
+      return "Preparing the update…";
+    case "ready-to-restart":
+      return "The update is ready to apply.";
+    case "error":
+      return "The update check or installation failed.";
+    default:
+      return "Check for the latest BibleStage version.";
+  }
+});
+
+function handleUpdateAction(): void {
+  if (status.value === "ready-to-restart") {
+    void restartToFinishUpdate();
+  } else if (update.value && ["available", "error"].includes(status.value)) {
+    void downloadAndInstallUpdate();
+  } else {
+    void checkForUpdates();
+  }
+}
+
+function handleAutomaticChecksChange(event: Event): void {
+  if (!(event.target instanceof HTMLInputElement)) return;
+  setAutomaticUpdateChecks(event.target.checked);
+}
+</script>
+
 <template>
   <section class="mx-auto max-w-4xl">
     <header class="mb-8">
@@ -66,6 +141,61 @@
         </a>
       </article>
     </div>
+
+    <article v-if="isDesktopApp" class="mt-5 rounded-xl border border-white/10 bg-surface p-5 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 class="font-display text-xl font-medium">Software updates</h2>
+          <p class="mt-2 text-sm leading-6 text-subtle">
+            Choose whether BibleStage checks for updates automatically. After you approve an update, it downloads in the background; there is no separate installer file to open.
+          </p>
+          <p class="mt-2 text-xs text-muted">
+            Installed version: <span class="font-mono text-text">{{ appVersion ?? "Loading…" }}</span>
+          </p>
+          <p v-if="appVersionError" class="mt-1 break-words text-xs text-danger" role="alert">
+            Could not read the installed version: {{ appVersionError }}
+          </p>
+          <p class="mt-2 text-xs text-muted" role="status" aria-live="polite">
+            {{ updateStatusLabel }}
+          </p>
+          <p v-if="preferenceError" class="mt-2 break-words text-xs leading-5 text-danger" role="alert">
+            {{ preferenceError }}
+          </p>
+          <p v-if="status === 'error' && errorMessage" class="mt-2 break-words text-xs leading-5 text-danger" role="alert">
+            {{ errorMessage }}
+          </p>
+        </div>
+        <div class="flex shrink-0 flex-col gap-3 sm:items-end">
+          <label class="inline-flex items-center gap-2 text-sm text-subtle">
+            <input
+              class="size-4 accent-gold"
+              type="checkbox"
+              :checked="automaticChecksEnabled === true"
+              @change="handleAutomaticChecksChange"
+            />
+            Check automatically
+          </label>
+          <button
+            class="rounded-md border border-white/15 px-3 py-2 text-xs font-semibold text-gold-light transition hover:border-gold/50 hover:bg-gold/5 disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            :disabled="['checking', 'downloading', 'installing'].includes(status)"
+            @click="handleUpdateAction"
+          >
+            {{
+              status === "available"
+                ? "Install update"
+                : status === "ready-to-restart"
+                  ? "Restart to finish"
+                  : status === "error" && update
+                    ? "Retry update"
+                    : status === "checking"
+                      ? "Checking…"
+                      : "Check for updates"
+            }}
+          </button>
+        </div>
+      </div>
+    </article>
 
     <p class="mt-6 text-center text-xs text-muted">
       BibleStage is free to use and share under its Free Use and No-Resale License.

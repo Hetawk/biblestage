@@ -31,8 +31,21 @@ describe("public release catalogue", () => {
 
   it("keeps draft releases out of public downloads", () => {
     const catalog = getPublicReleaseCatalog([{ ...readyRelease, status: "draft" }]);
+    expect(catalog.releases).toEqual([]);
     expect(catalog.artifacts).toEqual([]);
     expect(catalog.issues).toEqual([]);
+  });
+
+  it("orders published releases with the newest release first", () => {
+    const olderRelease: ProductRelease = {
+      ...readyRelease,
+      version: "0.9.9",
+      releasedAt: "2025-11-28T16:21:56Z",
+    };
+    const catalog = getPublicReleaseCatalog([olderRelease, readyRelease]);
+
+    expect(catalog.releases.map((release) => release.version)).toEqual(["1.0.0", "0.9.9"]);
+    expect(catalog.releases[0]?.artifacts[0]?.version).toBe("1.0.0");
   });
 
   it("publishes only artifacts with HTTPS links, checksums, and sizes", () => {

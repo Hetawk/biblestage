@@ -6,6 +6,8 @@ import AboutView from "./features/about/AboutView.vue";
 import BibleLibraryView from "./features/bible-library/BibleLibraryView.vue";
 import BibleWorkspace from "./features/bible/BibleWorkspace.vue";
 import ProjectionWindow from "./features/bible/ProjectionWindow.vue";
+import UpdateCenter from "./features/updates/UpdateCenter.vue";
+import { disposeAppUpdater, initializeAppUpdater } from "./features/updates/useAppUpdater";
 import type { ApiStatus } from "./types/bible";
 
 const isProjectionWindow = new URLSearchParams(window.location.search).get("window") === "projection";
@@ -33,9 +35,11 @@ function toggleFocusMode(): void {
 
 onMounted(() => {
   document.addEventListener("keydown", handleFocusModeKeydown);
+  if (!isProjectionWindow) initializeAppUpdater();
 });
 onBeforeUnmount(() => {
   document.removeEventListener("keydown", handleFocusModeKeydown);
+  disposeAppUpdater();
 });
 </script>
 
@@ -100,5 +104,7 @@ onBeforeUnmount(() => {
     >
       Exit focus
     </button>
+
+    <UpdateCenter v-if="!isProjectionWindow" />
   </div>
 </template>

@@ -20,6 +20,7 @@ const otherExecutableName = target.goos === "windows"
 
 mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
 rmSync(join(outputDirectory, otherExecutableName), { force: true });
+rmSync(outputPath, { force: true });
 try {
   if (target.universal) {
     const temporaryDirectory = mkdtempSync(join(tmpdir(), "biblestage-sidecar-"));
