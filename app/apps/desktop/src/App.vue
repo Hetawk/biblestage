@@ -5,8 +5,10 @@ import AppSidebar from "./components/AppSidebar.vue";
 import AboutView from "./features/about/AboutView.vue";
 import BibleLibraryView from "./features/bible-library/BibleLibraryView.vue";
 import BibleWorkspace from "./features/bible/BibleWorkspace.vue";
+import ProjectionWindow from "./features/bible/ProjectionWindow.vue";
 import type { ApiStatus } from "./types/bible";
 
+const isProjectionWindow = new URLSearchParams(window.location.search).get("window") === "projection";
 const currentSection = ref("Bible");
 const sidebarCollapsed = ref(true);
 const focusMode = ref(false);
@@ -72,7 +74,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen bg-ink text-text">
+  <ProjectionWindow v-if="isProjectionWindow" />
+  <div v-else class="flex min-h-screen bg-ink text-text">
     <AppSidebar
       v-if="!focusMode"
       :current-section="currentSection"

@@ -1,15 +1,48 @@
 <script setup lang="ts">
-import { watch } from "vue";
+import { onBeforeUnmount, onMounted, watch } from "vue";
 import PassageLookup from "./components/PassageLookup.vue";
 import PassagePanel from "./components/PassagePanel.vue";
 import ThemePreview from "./components/ThemePreview.vue";
-import WorkflowPanel from "./components/WorkflowPanel.vue";
 import { useBibleReader } from "./useBibleReader";
+import { useProjection } from "./useProjection";
 
 const emit = defineEmits<{ statusChange: [status: "checking" | "ready" | "offline"] }>();
 const reader = useBibleReader();
+const projection = useProjection({
+  passage: reader.passage,
+  secondaryPassage: reader.secondaryPassage,
+  fontSize: reader.fontSize,
+  backgroundId: reader.backgroundId,
+});
+
+function handleNavigationKeydown(event: KeyboardEvent): void {
+  const previousKeys = ["ArrowLeft", "ArrowUp"];
+  const nextKeys = ["ArrowRight", "ArrowDown"];
+  if (
+    (!previousKeys.includes(event.key) && !nextKeys.includes(event.key))
+    || event.repeat
+    || event.altKey
+    || event.ctrlKey
+    || event.metaKey
+    || event.shiftKey
+  ) return;
+
+  const target = event.target;
+  if (
+    target instanceof HTMLElement
+    && (target.isContentEditable || target.matches("input, textarea, select, [role='textbox']"))
+  ) return;
+
+  event.preventDefault();
+  void reader.navigatePassage(previousKeys.includes(event.key) ? "previous" : "next");
+}
 
 watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: true });
+onMounted(() => document.addEventListener("keydown", handleNavigationKeydown));
+onBeforeUnmount(() => {
+  document.removeEventListener("keydown", handleNavigationKeydown);
+  projection.stopProjection();
+});
 </script>
 
 <template>
@@ -40,6 +73,7 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
         <PassageLookup
           v-model:reference="reader.reference.value"
           v-model:translation-id="reader.translationId.value"
+          v-model:verse-options="reader.chapterVerses.value"
           v-model:secondary-language="reader.secondaryLanguage.value"
           v-model:secondary-translation-id="reader.secondaryTranslationId.value"
           :translations="reader.translations.value"
@@ -56,19 +90,31 @@ watch(reader.apiStatus, (status) => emit("statusChange", status), { immediate: t
           :passage="reader.passage.value"
           :rendered-passage="reader.renderedPassage.value"
           :translation-label="reader.currentTranslationLabel.value"
+          :can-navigate-previous="reader.canNavigatePrevious.value"
+          :can-navigate-next="reader.canNavigateNext.value"
+          :navigation-in-progress="reader.navigationInProgress.value"
+          :projecting="projection.projecting.value"
+          :projection-fullscreen="projection.projectionFullscreen.value"
+          :supports-projection-fullscreen="projection.supportsProjectionFullscreen"
+          :projection-error="projection.errorMessage.value"
           @clear="reader.clearPassage"
+          @navigate-previous="reader.navigatePassage('previous')"
+          @navigate-next="reader.navigatePassage('next')"
+          @project="projection.startProjection"
+          @stop-projecting="projection.stopProjection"
+          @toggle-projection-fullscreen="projection.toggleProjectionFullscreen"
         />
       </section>
 
       <aside class="grid min-w-0 content-start gap-3">
         <ThemePreview
           v-model:font-size="reader.fontSize.value"
+          v-model:background-id="reader.backgroundId.value"
           :passage="reader.passage.value"
           :rendered-passage="reader.renderedPassage.value"
           :secondary-passage="reader.secondaryPassage.value"
           :rendered-secondary-passage="reader.renderedSecondaryPassage.value"
         />
-        <WorkflowPanel />
       </aside>
     </div>
 

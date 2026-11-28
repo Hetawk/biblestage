@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Translation } from "../../types/bible";
-import { mergeTranslations } from "./translationOptions";
+import { mergeTranslations, translationAbbreviation } from "./translationOptions";
 
 describe("mergeTranslations", () => {
   it("orders installed translations when the online catalogue is unavailable", () => {
@@ -32,5 +32,16 @@ describe("mergeTranslations", () => {
       "online:niv",
       "local:web",
     ]);
+  });
+
+  it("recognizes the NIV 2011 provider abbreviation as NIV", () => {
+    const niv: Translation = {
+      id: 111,
+      abbreviation: "NIV11",
+      title: "New International Version 2011",
+    };
+
+    expect(translationAbbreviation(niv)).toBe("NIV");
+    expect(mergeTranslations([niv], []).map((translation) => translation.id)).toEqual([111]);
   });
 });

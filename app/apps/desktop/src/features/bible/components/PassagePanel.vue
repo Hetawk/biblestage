@@ -6,9 +6,23 @@ defineProps<{
   passage: Passage | null;
   renderedPassage: string;
   translationLabel: string;
+  canNavigatePrevious: boolean;
+  canNavigateNext: boolean;
+  navigationInProgress: boolean;
+  projecting: boolean;
+  projectionFullscreen: boolean;
+  supportsProjectionFullscreen: boolean;
+  projectionError: string;
 }>();
 
-const emit = defineEmits<{ clear: [] }>();
+const emit = defineEmits<{
+  clear: [];
+  navigatePrevious: [];
+  navigateNext: [];
+  project: [];
+  stopProjecting: [];
+  toggleProjectionFullscreen: [];
+}>();
 const fontSize = defineModel<number>("fontSize", { required: true });
 </script>
 
@@ -31,7 +45,55 @@ const fontSize = defineModel<number>("fontSize", { required: true });
           Clear
         </button>
       </div>
-      <TextScaleControl id="reader-text-size" v-model="fontSize" label="Reader text size" />
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1">
+          <button
+            class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+            type="button"
+            aria-label="Previous verse"
+            title="Previous verse (Left or Up Arrow)"
+            :disabled="!canNavigatePrevious || navigationInProgress"
+            @click="emit('navigatePrevious')"
+          >
+            ‹
+          </button>
+          <button
+            class="grid size-9 place-items-center rounded-md border border-white/15 text-lg text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-40"
+            type="button"
+            aria-label="Next verse"
+            title="Next verse (Right or Down Arrow)"
+            :disabled="!canNavigateNext || navigationInProgress"
+            @click="emit('navigateNext')"
+          >
+            ›
+          </button>
+        </div>
+        <button
+          class="h-9 rounded-md bg-gold px-3 text-xs font-bold text-ink transition hover:bg-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light disabled:cursor-not-allowed disabled:opacity-50"
+          type="button"
+          :disabled="!passage"
+          @click="emit('project')"
+        >
+          {{ projecting ? "Focus projection" : "Project" }}
+        </button>
+        <button
+          v-if="projecting && supportsProjectionFullscreen"
+          class="h-9 rounded-md border border-white/15 px-3 text-xs font-semibold text-subtle transition hover:border-gold/50 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-gold-light"
+          type="button"
+          @click="emit('toggleProjectionFullscreen')"
+        >
+          {{ projectionFullscreen ? "Exit full screen" : "Full screen" }}
+        </button>
+        <button
+          v-if="projecting"
+          class="h-9 rounded-md border border-white/15 px-3 text-xs font-semibold text-subtle transition hover:border-danger/50 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
+          type="button"
+          @click="emit('stopProjecting')"
+        >
+          Close projection
+        </button>
+        <TextScaleControl id="reader-text-size" v-model="fontSize" label="Reader text size" />
+      </div>
     </div>
 
     <div v-if="passage" class="max-h-[34vh] overflow-y-auto py-4 font-display leading-relaxed text-text sm:px-2">
@@ -47,8 +109,13 @@ const fontSize = defineModel<number>("fontSize", { required: true });
 
     <div v-if="passage" class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 py-2.5 text-[11px] text-muted">
       <span>Fetched through the BibleStage API</span>
-      <span class="font-medium text-gold-light">Preview only · not sent live</span>
+      <span class="font-medium text-gold-light">
+        {{ projecting ? "Projection active · updates live" : "Preview only · not sent live" }}
+      </span>
     </div>
+    <p v-if="projectionError" class="border-t border-danger/20 py-2 text-xs text-danger" role="alert">
+      {{ projectionError }}
+    </p>
   </section>
 </template>
 

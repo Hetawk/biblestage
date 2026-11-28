@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { bibleBooks } from "../bibleBooks";
 import { formatVerseReference, parseVerseReference } from "../passageSelection";
+import { translationAbbreviation } from "../translationOptions";
 import { getChapterVerseNumbers } from "../../../services/bibleLibrary";
 import type { Translation } from "../../../types/bible";
 
 const reference = defineModel<string>("reference", { required: true });
 const translationId = defineModel<string>("translationId", { required: true });
+const verseOptions = defineModel<number[]>("verseOptions", { required: true });
 const secondaryLanguage = defineModel<string>("secondaryLanguage", { required: true });
 const secondaryTranslationId = defineModel<string>("secondaryTranslationId", { required: true });
 
@@ -31,11 +33,12 @@ const selectedBook = computed(
 const chapterOptions = computed(() =>
   Array.from({ length: selectedBook.value.chapters }, (_, index) => index + 1),
 );
-const verseOptions = ref<number[]>([]);
 const chapterIndexLoading = ref(false);
 const chapterIndexError = ref("");
 const loadedChapterIndexKey = ref("");
 let chapterIndexRequest = 0;
+let selectionLoadTimer: number | undefined;
+let referenceInputActive = false;
 const currentChapterIndexKey = computed(
   () => `${translationId.value}:${selectedBookCode.value}:${selectedChapter.value}`,
 );
@@ -49,6 +52,52 @@ const languages = [
 const hasKJV = computed(() =>
   props.translations.some((translation) => String(translation.id) === "bibleapi:kjv"),
 );
+const hasNIV = computed(() =>
+  props.translations.some((translation) =>
+    translationAbbreviation(translation).startsWith("NIV")
+    || String(translation.local_title ?? translation.title ?? "").toLowerCase().includes("new international version"),
+  ),
+);
+const hasESV = computed(() =>
+  props.translations.some((translation) => {
+    const abbreviation = translationAbbreviation(translation);
+    const title = String(translation.local_title ?? translation.title ?? "").toLowerCase();
+    return abbreviation === "ESV" || title.includes("english standard version");
+  }),
+);
+
+function scheduleSelectionLoad(): void {
+  if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
+  selectionLoadTimer = window.setTimeout(() => {
+    selectionLoadTimer = undefined;
+    emit("submit");
+  }, 250);
+}
+
+function openSelectedVerse(): void {
+  const verse = Number(selectedVerse.value);
+  if (
+    loadedChapterIndexKey.value !== currentChapterIndexKey.value
+    || !verseOptions.value.includes(verse)
+  ) return;
+
+  referenceInputActive = false;
+  reference.value = formatVerseReference({
+    bookCode: selectedBookCode.value,
+    chapter: Number(selectedChapter.value),
+    verse,
+  });
+  if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
+  selectionLoadTimer = undefined;
+  emit("submit");
+}
+
+function submitManually(): void {
+  referenceInputActive = false;
+  if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
+  selectionLoadTimer = undefined;
+  emit("submit");
+}
 
 watch(
   reference,
@@ -108,6 +157,8 @@ watch(
 );
 
 watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey], () => {
+  if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
+  selectionLoadTimer = undefined;
   const chapter = Number(selectedChapter.value);
   const verse = Number(selectedVerse.value);
   if (
@@ -121,6 +172,12 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
     chapter,
     verse,
   });
+  if (!referenceInputActive) scheduleSelectionLoad();
+}, { flush: "sync" });
+
+onBeforeUnmount(() => {
+  chapterIndexRequest += 1;
+  if (selectionLoadTimer !== undefined) window.clearTimeout(selectionLoadTimer);
 });
 </script>
 
@@ -134,7 +191,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
       <span class="font-mono text-xs text-muted">01</span>
     </div>
 
-    <form class="mt-3" @submit.prevent="emit('submit')">
+    <form class="mt-3" @submit.prevent="submitManually">
       <fieldset class="mb-3 grid grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))] gap-2" aria-label="Browse passage">
         <label class="grid min-w-0 gap-1 text-xs font-semibold text-subtle" for="book">
           Book
@@ -142,6 +199,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
             id="book"
             v-model="selectedBookCode"
             class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            @change="referenceInputActive = false"
           >
             <option v-for="book in bibleBooks" :key="book.code" :value="book.code">
               {{ book.name }}
@@ -154,6 +212,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
             id="chapter"
             v-model="selectedChapter"
             class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            @change="referenceInputActive = false"
           >
             <option v-for="chapter in chapterOptions" :key="chapter" :value="String(chapter)">
               {{ chapter }}
@@ -167,6 +226,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
             v-model="selectedVerse"
             class="h-10 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-sm text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
             :disabled="chapterIndexLoading || verseOptions.length === 0"
+            @change="openSelectedVerse"
           >
             <option v-for="verse in verseOptions" :key="verse" :value="String(verse)">
               {{ verse }}
@@ -195,6 +255,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
             class="h-11 w-full rounded-md border border-[#625642] bg-ink pl-10 pr-3 font-mono text-sm text-text outline-none transition placeholder:text-muted focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
             autocomplete="off"
             placeholder="JHN.3.16-18"
+            @input="referenceInputActive = true"
           />
         </div>
         <button
@@ -224,9 +285,13 @@ watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey],
           </option>
         </select>
       </div>
+      <p v-if="!hasNIV || !hasESV" class="mt-1 text-[11px] leading-4 text-muted">
+        <template v-if="!hasNIV">NIV is not listed by the connected provider. </template>
+        <template v-else>NIV is available as the 2011 edition. </template>
+        <template v-if="!hasESV">ESV is not currently listed; availability depends on your YouVersion API access.</template>
+      </p>
       <p class="mt-2 text-xs text-muted">
-        Try <code class="font-mono text-[11px] text-gold-light">JHN.3.16</code> or
-        <code class="font-mono text-[11px] text-gold-light">1CO.13.4-7</code>.
+        Choosing a verse opens it automatically. Typed references still use Open passage or Enter.
       </p>
 
       <details class="mt-3 border-t border-white/10 pt-2.5">

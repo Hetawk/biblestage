@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
@@ -19,32 +20,64 @@ const otherExecutableName = target.goos === "windows"
 
 mkdirSync(outputDirectory, { recursive: true, mode: 0o700 });
 rmSync(join(outputDirectory, otherExecutableName), { force: true });
-const result = spawnSync(
-  "go",
-  ["build", "-trimpath", "-o", outputPath, "./cmd/sidecar"],
-  {
+try {
+  if (target.universal) {
+    const temporaryDirectory = mkdtempSync(join(tmpdir(), "biblestage-sidecar-"));
+    try {
+      const armPath = join(temporaryDirectory, "sidecar-arm64");
+      const intelPath = join(temporaryDirectory, "sidecar-amd64");
+      buildSidecar("arm64", armPath);
+      buildSidecar("amd64", intelPath);
+      runCommand("xcrun", [
+        "lipo",
+        "-create",
+        armPath,
+        intelPath,
+        "-output",
+        outputPath,
+      ]);
+    } finally {
+      rmSync(temporaryDirectory, { recursive: true, force: true });
+    }
+    console.log("Built universal Go sidecar for darwin/arm64 and darwin/amd64.");
+  } else {
+    buildSidecar(target.goarch, outputPath);
+    console.log(`Built Go sidecar for ${target.goos}/${target.goarch}.`);
+  }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Could not build the Go sidecar.");
+  process.exitCode = 1;
+}
+
+function buildSidecar(goarch, destination) {
+  runCommand("go", ["build", "-trimpath", "-ldflags=-s -w", "-o", destination, "./cmd/sidecar"], {
     cwd: backendDirectory,
     env: {
       ...process.env,
       CGO_ENABLED: "0",
-      GOARCH: target.goarch,
+      GOARCH: goarch,
       GOOS: target.goos,
     },
-    stdio: "inherit",
-  },
-);
+  });
+}
 
-if (result.error) {
-  console.error(`Could not build the Go sidecar: ${result.error.message}`);
-  process.exit(1);
+function runCommand(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    ...options,
+    stdio: "inherit",
+  });
+  if (result.error) throw new Error(`Could not run ${command}: ${result.error.message}`);
+  if (result.status !== 0) {
+    throw new Error(`${command} exited with status ${result.status ?? "unknown"}.`);
+  }
 }
-if (result.status !== 0) {
-  process.exit(result.status ?? 1);
-}
-console.log(`Built Go sidecar for ${target.goos}/${target.goarch}.`);
 
 function targetPlatform(triple) {
   if (triple) {
+    if (triple === "universal-apple-darwin") {
+      return { goos: "darwin", goarch: "", universal: true };
+    }
+
     const goos = triple.includes("apple-darwin")
       ? "darwin"
       : triple.includes("windows")
@@ -57,7 +90,7 @@ function targetPlatform(triple) {
       : triple.startsWith("aarch64")
         ? "arm64"
         : "";
-    if (goos && goarch) return { goos, goarch };
+    if (goos && goarch) return { goos, goarch, universal: false };
     throw new Error(`Unsupported Go sidecar target triple: ${triple}`);
   }
 
@@ -68,5 +101,5 @@ function targetPlatform(triple) {
   if (!goos || !goarch) {
     throw new Error(`Unsupported Go sidecar host: ${process.platform}/${process.arch}`);
   }
-  return { goos, goarch };
+  return { goos, goarch, universal: false };
 }

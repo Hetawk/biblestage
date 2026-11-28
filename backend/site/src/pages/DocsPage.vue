@@ -22,13 +22,13 @@ import ScreenshotGallery from "../components/docs/ScreenshotGallery.vue";
       </p>
     </header>
 
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 pb-20 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div class="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
       <DocsNavigation />
-      <div class="min-w-0 space-y-14">
+      <div class="mt-8 min-w-0 space-y-14">
         <GettingStartedGuide />
         <BibleReaderGuide />
-        <KeyboardGuide />
         <ScreenshotGallery />
+        <KeyboardGuide />
         <PlatformGuide />
       </div>
     </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import TextScaleControl from "../../../components/TextScaleControl.vue";
 import type { Passage } from "../../../types/bible";
 import BackgroundPicker from "../../themes/BackgroundPicker.vue";
@@ -13,7 +13,7 @@ defineProps<{
 }>();
 
 const fontSize = defineModel<number>("fontSize", { required: true });
-const selectedBackgroundId = ref("mountain-dawn");
+const selectedBackgroundId = defineModel<string>("backgroundId", { required: true });
 const activeBackground = computed(
   () => backgroundPresets.find((background) => background.id === selectedBackgroundId.value) ?? backgroundPresets[0],
 );
