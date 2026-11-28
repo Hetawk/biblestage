@@ -97,7 +97,12 @@ onMounted(async () => {
 });
 
 watch(
-  () => [state.value?.content, state.value?.secondaryContent, state.value?.fontSize],
+  () => [
+    state.value?.reference,
+    state.value?.content,
+    state.value?.secondaryContent,
+    state.value?.fontSize,
+  ],
   schedulePassageFit,
   { flush: "post" },
 );
@@ -123,31 +128,26 @@ onBeforeUnmount(() => {
     <div class="absolute inset-0 bg-black/45" />
     <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/45" />
 
-    <p
-      v-if="state?.content && state.reference"
-      class="absolute inset-x-0 top-3 z-10 px-2 text-center font-mono text-xs font-medium tracking-[0.2em] text-white/75 sm:text-sm"
-      aria-label="Projected passage reference"
-    >
-      {{ state.reference }}
-    </p>
-
     <div
       v-if="state?.content"
-      class="relative z-10 flex h-full w-full items-center justify-center px-2 pb-2 pt-12 sm:px-4 sm:pb-4 sm:pt-14"
+      ref="projectionFrame"
+      class="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-auto px-1 py-1 text-center"
     >
-      <div
-        ref="projectionFrame"
-        class="mx-auto max-h-full w-full max-w-[96vw] overflow-auto rounded-lg bg-black/35 px-3 py-4 text-center shadow-2xl backdrop-blur-[2px] sm:px-5 sm:py-5"
+      <p
+        v-if="state.reference"
+        class="mb-2 shrink-0 px-1 font-mono text-xs font-medium tracking-[0.18em] text-white/75 sm:text-sm"
+        aria-label="Projected passage reference"
       >
-        <div
-          ref="projectionCopy"
-          class="projection-copy font-display leading-snug text-white"
-          :style="{ fontSize: `${displayFontSize}px` }"
-        >
-          <div v-html="renderedPassage" />
-          <div v-if="renderedSecondaryPassage" class="mx-auto my-6 h-px w-20 bg-gold-light/70" />
-          <div v-if="renderedSecondaryPassage" v-html="renderedSecondaryPassage" />
-        </div>
+        {{ state.reference }}
+      </p>
+      <div
+        ref="projectionCopy"
+        class="projection-copy w-full shrink-0 font-display leading-snug text-white"
+        :style="{ fontSize: `${displayFontSize}px` }"
+      >
+        <div v-html="renderedPassage" />
+        <div v-if="renderedSecondaryPassage" class="mx-auto my-3 h-px w-20 bg-gold-light/70 sm:my-4" />
+        <div v-if="renderedSecondaryPassage" v-html="renderedSecondaryPassage" />
       </div>
     </div>
     <div v-else-if="connectionError" class="relative z-10 px-6 text-center">
