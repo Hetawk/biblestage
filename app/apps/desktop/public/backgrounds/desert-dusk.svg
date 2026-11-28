@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="dusk" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#201B2C"/>
+      <stop offset=".48" stop-color="#68404B"/>
+      <stop offset="1" stop-color="#D2945E"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientTransform="matrix(0 270 -380 0 1130 440)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F1C780" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#F1C780" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dune1" x1="800" y1="560" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8C5C56"/>
+      <stop offset="1" stop-color="#392C36"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="800" y1="650" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#68444A"/>
+      <stop offset="1" stop-color="#211F2A"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h1600v900H0z"/>
+  <path fill="url(#sun)" d="M0 0h1600v900H0z"/>
+  <circle cx="1130" cy="443" r="83" fill="#F2D294" fill-opacity=".72"/>
+  <path fill="url(#dune1)" d="M0 639c201-112 399-127 609-44 212 83 399 79 581-8 143-68 273-62 410 15v298H0z"/>
+  <path fill="url(#dune2)" d="M0 741c209-101 397-101 591 0 190 99 379 99 568 1 173-91 305-80 441-15v173H0z"/>
+  <path fill="#171B24" fill-opacity=".75" d="M0 831c229-43 396-12 584 30 188 42 375 30 559-23 165-48 322-48 457-13v78H0z"/>
+</svg>

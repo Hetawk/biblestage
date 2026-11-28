@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="610" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#081522"/>
+      <stop offset=".62" stop-color="#17334A"/>
+      <stop offset="1" stop-color="#55717A"/>
+    </linearGradient>
+    <radialGradient id="moonlight" cx="0" cy="0" r="1" gradientTransform="matrix(0 438 -520 0 1090 390)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9D4BD" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#A9C3CC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sea" x1="800" y1="490" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#244452"/>
+      <stop offset="1" stop-color="#091720"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v610H0z"/>
+  <path fill="url(#moonlight)" d="M0 0h1600v900H0z"/>
+  <circle cx="1090" cy="359" r="91" fill="#E8E2CD" fill-opacity=".72"/>
+  <path fill="#D9D4BD" fill-opacity=".28" d="M1043 468h94v10h-94zm-84 23h260v7H959zm41 18h180v6h-180z"/>
+  <path fill="url(#sea)" d="M0 518c177-26 311-20 478 12 169 32 303 23 469-16 189-44 382-41 653 21v365H0z"/>
+  <path stroke="#A3BEC0" stroke-opacity=".22" stroke-width="3" d="M0 607c213-35 388-24 595 12 186 32 358 24 529-11 177-36 322-35 476 2M0 692c172-22 319-17 476 9m450 16c225-39 433-36 674 8M0 789c222-28 405-16 594 17m394-2c194-27 393-23 612 9"/>
+  <path fill="#08131B" fill-opacity=".68" d="M0 806c205-30 376-22 571 14 223 42 415 39 623-9 157-37 291-39 406-12v101H0z"/>
+</svg>

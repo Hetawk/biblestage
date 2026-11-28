@@ -1,0 +1,79 @@
+# BibleStage
+
+BibleStage is a free-to-use, open-source Bible presentation app in development
+under the MIT License. It has no paid tiers or subscriptions; MIT allows
+commercial reuse and redistribution.
+The initial stack is a modular Vue 3/TypeScript desktop app styled with Tailwind,
+a Go backend, local SQLite for offline desktop data, and PostgreSQL for cloud
+services. PostgreSQL remains on the existing VPS; Vercel hosts the API only,
+not the database. The production backend origin is
+`https://biblestage.ekddigital.com`.
+
+## Development
+
+The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
+`YOUVERSION_API_URL`, `API_ADDR` and Vercel's `PORT` from the process
+environment. For local development it also loads `bible/.env` without printing
+its values.
+
+Start the API:
+
+```sh
+cd backend
+go run ./cmd/api
+```
+
+In another terminal, start the desktop UI:
+
+```sh
+cd app/apps/desktop
+npm install
+npm run dev
+```
+
+Run the desktop shell with `npm run tauri dev` after starting the API.
+
+The API listens on `127.0.0.1:8787` by default. It exposes a health endpoint,
+translation listing, and passage lookup endpoints under `/api/v1`. The desktop
+uses `VITE_API_BASE_URL` when set; otherwise it uses the local API in development
+and `https://biblestage.ekddigital.com/api/v1` in production.
+
+## Deploy the backend to Vercel
+
+1. Import `Hetawk/biblestage` into Vercel and set the project root directory to
+   `backend` (where `go.mod` and `vercel.json` live).
+2. Keep the Go Framework Preset. The Go runtime is currently Beta; the API
+   listens on Vercel's supplied `PORT` unless `API_ADDR` is explicitly set.
+3. Add `DATABASE_URL` (the connection string for PostgreSQL on your VPS) and
+   `YOUVERSION_API_KEY` as encrypted project environment variables. Add
+   `YOUVERSION_API_URL` only when overriding the default. No Vercel database is
+   used. Do not put secret values in GitHub or this repository.
+4. Deploy, verify `/api/v1/health`, then attach
+   `https://biblestage.ekddigital.com` as the backend's custom domain.
+
+Ensure the VPS PostgreSQL service permits secure connections from the deployed
+API, with TLS and firewall rules appropriate to your Vercel egress setup. This
+repository does not deploy to Vercel automatically or configure the
+database/domain for you.
+
+The local SQLite database is intended for the bundled desktop sidecar and is
+separate from the cloud PostgreSQL database. The current backend work adds its
+database foundation and migrations; presentation and library repositories are
+being built in later steps.
+
+## Project conventions
+
+- Keep Vue views, feature components, API services and TypeScript types in
+  focused modules; avoid putting feature logic into the root app component.
+- Use Tailwind CSS utilities and shared design tokens throughout desktop and
+  web UI. Keep global CSS limited to resets, tokens and renderer-specific rules.
+- Use the supplied PNG in app UI/preview, the supplied ICO as the browser
+  favicon, and generated platform-sized Tauri icons for desktop packages.
+- Keep scripture large and adjustable; background and CSS-gradient theme
+  choices must remain local/offline and maintain strong text contrast.
+- Presentation content and bundled background assets must remain usable offline.
+- The repository's MIT `LICENSE` covers project code, not Bible text or
+  third-party media; verify those licences separately.
+
+The requirements and architecture source of truth is
+[`Docs/BibleStage Project Documentation Pack.md`](./Docs/BibleStage%20Project%20Documentation%20Pack.md).

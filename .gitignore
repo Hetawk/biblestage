@@ -1,0 +1,39 @@
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Reference screenshots are local working material; publish derived docs only
+/Docs/assets-reference/
+
+**/node_modules/
+**/dist/
+**/target/
+**/bin/
+**/coverage/
+**/.vite/
+**/.turbo/
+
+# Local databases and SQLite sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Downloaded Bible packages and generated user data
+*.biblepkg
+*.biblepkg.tmp
+/runtime-data/
+/user-content/
+/backups/
+
+# Logs, editor/OS noise and package-manager debug output
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store

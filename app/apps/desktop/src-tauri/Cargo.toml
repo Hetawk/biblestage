@@ -1,0 +1,12 @@
+[package]
+name = "biblestage"
+version = "0.1.0"
+description = "BibleStage presentation workspace"
+authors = ["BibleStage"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

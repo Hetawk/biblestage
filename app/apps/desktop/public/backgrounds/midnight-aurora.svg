@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="night" x1="800" y1="0" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1426"/>
+      <stop offset=".58" stop-color="#142C3B"/>
+      <stop offset="1" stop-color="#101A25"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="240" y1="100" x2="1320" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6ED3B0" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#62D4B5" stop-opacity=".4"/>
+      <stop offset=".7" stop-color="#87C9D8" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#7ACAA2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="800" y1="550" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#213A3C"/>
+      <stop offset="1" stop-color="#0B141C"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1600v900H0z"/>
+  <path fill="url(#aurora)" d="M-50 150c270-115 462-15 679 24 201 36 360-87 598-43 169 31 293 153 455 138v260c-192-68-323-31-480 6-237 56-398-35-602-28-219 8-414 135-650 50z"/>
+  <path fill="#D9EEE8" fill-opacity=".55" d="m210 205 4 14 14 4-14 4-4 14-4-14-14-4 14-4zm1046 30 3 11 11 3-11 3-3 11-3-11-11-3 11-3zm-626 38 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm840 77 2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+  <path fill="url(#hills)" d="m0 662 205-85 163 66 206-137 209 100 169-94 218 112 192-79 238 76v279H0z"/>
+  <path fill="#0B141C" fill-opacity=".8" d="M0 788c225-56 394-33 576 18 174 49 370 47 545-7 194-60 334-58 479-17v118H0z"/>
+</svg>

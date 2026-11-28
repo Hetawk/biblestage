@@ -1,0 +1,36 @@
+interface ApiErrorBody {
+  error?: {
+    message?: unknown;
+  };
+}
+
+const localApi = "http://127.0.0.1:8787/api/v1";
+const productionApi = "https://biblestage.ekddigital.com/api/v1";
+
+export const apiBase = (
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? localApi : productionApi)
+).replace(/\/$/, "");
+
+export async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${apiBase}${path}`);
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response));
+  }
+  return (await response.json()) as T;
+}
+
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    if (isApiErrorBody(body) && typeof body.error?.message === "string") {
+      return body.error.message;
+    }
+  } catch {
+    // Keep the HTTP status visible when the response is not a JSON error body.
+  }
+  return `Request failed (${response.status})`;
+}
+
+function isApiErrorBody(body: unknown): body is ApiErrorBody {
+  return typeof body === "object" && body !== null && "error" in body;
+}

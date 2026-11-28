@@ -1,0 +1,124 @@
+package youversion
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const responseLimit = 4 << 20
+
+var (
+	ErrNotConfigured = errors.New("YouVersion API key is not configured")
+	ErrNotFound      = errors.New("YouVersion resource was not found")
+	ErrAccessDenied  = errors.New("YouVersion denied access to this resource")
+)
+
+type Client struct {
+	baseURL    string
+	apiKey     string
+	httpClient *http.Client
+}
+
+func NewClient(baseURL, apiKey string, httpClient *http.Client) *Client {
+	if httpClient == nil {
+		httpClient = &http.Client{Timeout: 20 * time.Second}
+	}
+	return &Client{
+		baseURL:    strings.TrimRight(baseURL, "/"),
+		apiKey:     apiKey,
+		httpClient: httpClient,
+	}
+}
+
+func (c *Client) ListTranslations(ctx context.Context, language string) (json.RawMessage, error) {
+	if language == "" {
+		language = "en"
+	}
+	const pageSize = 100
+	all := make([]json.RawMessage, 0)
+
+	for page := 1; page <= 100; page++ {
+		query := url.Values{}
+		query.Add("language_ranges[]", language)
+		query.Set("page_size", strconv.Itoa(pageSize))
+		query.Set("page", strconv.Itoa(page))
+
+		body, err := c.get(ctx, "/bibles", query)
+		if err != nil {
+			return nil, err
+		}
+		var result struct {
+			Data []json.RawMessage `json:"data"`
+		}
+		if err := json.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("decode YouVersion translation response: %w", err)
+		}
+		all = append(all, result.Data...)
+		if len(result.Data) < pageSize {
+			return json.Marshal(all)
+		}
+	}
+
+	return nil, errors.New("YouVersion translation list exceeded the supported page limit")
+}
+
+func (c *Client) GetPassage(ctx context.Context, translationID, reference string) (json.RawMessage, error) {
+	path := "/bibles/" + url.PathEscape(translationID) +
+		"/passages/" + url.PathEscape(reference)
+	body, err := c.get(ctx, path, nil)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(body), nil
+}
+
+func (c *Client) get(ctx context.Context, path string, query url.Values) ([]byte, error) {
+	if c.apiKey == "" {
+		return nil, ErrNotConfigured
+	}
+	requestURL, err := url.Parse(c.baseURL + path)
+	if err != nil {
+		return nil, fmt.Errorf("build YouVersion request URL: %w", err)
+	}
+	requestURL.RawQuery = query.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, requestURL.String(), nil)
+	if err != nil {
+		return nil, fmt.Errorf("create YouVersion request: %w", err)
+	}
+	req.Header.Set("X-YVP-App-Key", c.apiKey)
+	req.Header.Set("Accept", "application/json")
+
+	res, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request YouVersion API: %w", err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode == http.StatusNotFound {
+		return nil, ErrNotFound
+	}
+	if res.StatusCode == http.StatusForbidden {
+		return nil, ErrAccessDenied
+	}
+	if res.StatusCode < 200 || res.StatusCode >= 300 {
+		return nil, fmt.Errorf("YouVersion API returned status %d", res.StatusCode)
+	}
+
+	body, err := io.ReadAll(io.LimitReader(res.Body, responseLimit+1))
+	if err != nil {
+		return nil, fmt.Errorf("read YouVersion response: %w", err)
+	}
+	if len(body) > responseLimit {
+		return nil, errors.New("YouVersion response exceeded the size limit")
+	}
+	return body, nil
+}
