@@ -13,7 +13,10 @@ import (
 	"time"
 )
 
-const responseLimit = 4 << 20
+const (
+	responseLimit      = 4 << 20
+	errorResponseLimit = 1 << 10
+)
 
 var (
 	ErrNotConfigured = errors.New("YouVersion API key is not configured")
@@ -110,7 +113,18 @@ func (c *Client) get(ctx context.Context, path string, query url.Values) ([]byte
 		return nil, ErrAccessDenied
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
-		return nil, fmt.Errorf("YouVersion API returned status %d", res.StatusCode)
+		body, readErr := io.ReadAll(io.LimitReader(res.Body, errorResponseLimit+1))
+		if readErr != nil {
+			return nil, fmt.Errorf("YouVersion API returned status %d (could not read error response)", res.StatusCode)
+		}
+		if len(body) > errorResponseLimit {
+			body = body[:errorResponseLimit]
+		}
+		detail := redactAPIKey(strings.TrimSpace(string(body)), c.apiKey)
+		if detail == "" {
+			return nil, fmt.Errorf("YouVersion API returned status %d", res.StatusCode)
+		}
+		return nil, fmt.Errorf("YouVersion API returned status %d: %s", res.StatusCode, detail)
 	}
 
 	body, err := io.ReadAll(io.LimitReader(res.Body, responseLimit+1))
@@ -121,4 +135,13 @@ func (c *Client) get(ctx context.Context, path string, query url.Values) ([]byte
 		return nil, errors.New("YouVersion response exceeded the size limit")
 	}
 	return body, nil
+}
+
+func redactAPIKey(message, apiKey string) string {
+	for _, candidate := range []string{apiKey, url.QueryEscape(apiKey), url.PathEscape(apiKey)} {
+		if candidate != "" {
+			message = strings.ReplaceAll(message, candidate, "[redacted API key]")
+		}
+	}
+	return message
 }
