@@ -8,20 +8,22 @@ may not sell it or charge for access to it.
 Because this license restricts resale and paid access, it is not an
 OSI-approved open-source license. The custom terms should receive legal review
 before public release.
-The initial stack is a modular Vue 3/TypeScript desktop app styled with Tailwind,
-a Go backend, local SQLite for offline desktop data, and PostgreSQL for cloud
-services. PostgreSQL remains on the existing VPS; Vercel hosts the API only,
-not the database. The production backend origin is
+The stack is a modular Vue 3/TypeScript desktop app styled with Tailwind, a Go
+backend, local SQLite for offline desktop data, and PostgreSQL for cloud
+services. PostgreSQL remains on the existing VPS; Vercel hosts the Go API and
+the public site, not the database. The production origin is
 `https://biblestage.ekddigital.com`.
 
-A public product website is planned in this repository for the same domain:
-the landing page at `/`, downloads at `/downloads`, and supporting legal and
-support pages. These pages are not live yet. The future web deployment must
-preserve the existing backend routes under `/api/v1`; application and Bible
-package downloads will be published only with verified release metadata,
-checksums, and redistribution rights.
+The public product website for this same domain is implemented in
+`backend/site`: landing page `/`, downloads `/downloads`, and legal and support
+pages. Its modular Vue 3/TypeScript/Tailwind source builds into the existing Go
+service. The pages are not live until deployed. Application and Bible package
+downloads will be published only with verified release metadata, checksums,
+and redistribution rights.
 
 ## Development
+
+The Go backend requires Go 1.27.4 or newer.
 
 The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
 `YOUVERSION_API_URL`, `BIBLE_PUBLIC_DOMAIN_API_URL`, `API_ADDR` and Vercel's
@@ -33,9 +35,18 @@ loads `bible/.env` without printing its values.
 Start the API:
 
 ```sh
+cd backend/site
+npm install
+npm run build
+
+cd ../..
 cd backend
 go run ./cmd/api
 ```
+
+For frontend development with Vite hot reload, run `npm run dev` from
+`backend/site` (port `1422`). To serve the built pages through the Go API,
+build the site first as shown above.
 
 In another terminal, start the desktop UI:
 
@@ -56,14 +67,22 @@ and `https://biblestage.ekddigital.com/api/v1` in production.
 
 1. Import `Hetawk/biblestage` into Vercel and set the project root directory to
    `backend` (where `go.mod` and `vercel.json` live).
-2. Keep the Go Framework Preset. The Go runtime is currently Beta; the API
-   listens on Vercel's supplied `PORT` unless `API_ADDR` is explicitly set.
+2. Keep the Go Framework Preset. The Vercel build command `sh ./build.sh`
+   installs and builds the Vue/TypeScript/Tailwind site, then compiles the Go
+   server with those static assets embedded. The Go runtime is currently Beta;
+   the API listens on Vercel's supplied `PORT` unless `API_ADDR` is explicitly
+   set.
 3. Add `DATABASE_URL` (the connection string for PostgreSQL on your VPS) and
    `YOUVERSION_API_KEY` as encrypted project environment variables. Add
    `YOUVERSION_API_URL` only when overriding the default. No Vercel database is
    used. Do not put secret values in GitHub or this repository.
-4. Deploy, verify `/api/v1/health`, then attach
-   `https://biblestage.ekddigital.com` as the backend's custom domain.
+4. Deploy, verify `/`, `/downloads`, `/terms`, `/privacy`, `/support`, and
+   `/api/v1/health`, then attach `https://biblestage.ekddigital.com` as the
+   project's custom domain.
+
+The public website and API use the same Go service and origin. The `/api/v1/*`
+routes remain owned by the API; other web routes serve the Vue application.
+No separate Vercel project or Vercel Services configuration is required.
 
 Ensure the VPS PostgreSQL service permits secure connections from the deployed
 API, with TLS and firewall rules appropriate to your Vercel egress setup. This

@@ -15,6 +15,7 @@
 **/coverage/
 **/.vite/
 **/.turbo/
+/backend/server
 
 # Local databases and SQLite sidecar files
 *.db

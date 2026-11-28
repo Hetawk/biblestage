@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"biblestage/backend/internal/publicdomain"
+	"biblestage/backend/internal/website"
 	"biblestage/backend/internal/youversion"
 )
 
@@ -40,6 +41,7 @@ func New(database Database, bible BibleProvider) http.Handler {
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.HandleFunc("GET /api/v1/bible/translations", s.translations)
 	mux.HandleFunc("GET /api/v1/bible/passages/{reference}", s.passage)
+	mux.Handle("/", website.New())
 	return cors(mux)
 }
 

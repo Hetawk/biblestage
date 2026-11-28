@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { getPublicReleaseCatalog, type ProductRelease } from "./releases";
+
+const readyRelease: ProductRelease = {
+  version: "1.0.0",
+  releasedAt: "2026-11-28",
+  status: "published",
+  artifacts: [
+    {
+      platform: "Windows",
+      architecture: "x64",
+      fileName: "BibleStage-1.0.0-windows-x64.exe",
+      url: "https://downloads.example.com/BibleStage-1.0.0-windows-x64.exe",
+      sha256: "a".repeat(64),
+      sizeBytes: 1024,
+    },
+  ],
+};
+
+describe("public release catalogue", () => {
+  it("keeps draft releases out of public downloads", () => {
+    const catalog = getPublicReleaseCatalog([{ ...readyRelease, status: "draft" }]);
+    expect(catalog.artifacts).toEqual([]);
+    expect(catalog.issues).toEqual([]);
+  });
+
+  it("publishes only artifacts with HTTPS links, checksums, and sizes", () => {
+    const catalog = getPublicReleaseCatalog([readyRelease]);
+    expect(catalog.artifacts).toHaveLength(1);
+    expect(catalog.artifacts[0]?.fileName).toBe("BibleStage-1.0.0-windows-x64.exe");
+    expect(catalog.issues).toEqual([]);
+  });
+
+  it("withholds the whole release and reports incomplete artifact metadata", () => {
+    const release: ProductRelease = {
+      ...readyRelease,
+      artifacts: [
+        {
+          ...readyRelease.artifacts[0]!,
+          url: "http://downloads.example.com/BibleStage.exe",
+          sha256: "not-verified",
+        },
+      ],
+    };
+
+    const catalog = getPublicReleaseCatalog([release]);
+    expect(catalog.artifacts).toEqual([]);
+    expect(catalog.issues).toHaveLength(1);
+  });
+});

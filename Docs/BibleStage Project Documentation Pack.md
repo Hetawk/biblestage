@@ -87,6 +87,7 @@ We will re-read the official operation page while writing document 08 and tick o
 | D11 | Keep UI, API clients, domain types, state and reusable components in focused modules; avoid monolithic application files. | Easier review, testing and future feature work. |
 | D12 | KJV (`bibleapi:kjv`) is the default English translation. Route it through the public-domain provider when online; never silently replace it with another version. | Matches the project's default-version requirement while keeping provider licensing explicit. |
 | D13 | Build a public-facing product website in this repository. Serve its landing page at `https://biblestage.ekddigital.com/`, downloads at `/downloads`, and legal/support pages on the same origin; keep the Go API under `/api/v1`. | One memorable public link while protecting existing backend routes. Hosting and routing changes must be validated before launch. |
+| D14 | Build the public pages as a modular Vue 3/TypeScript/Tailwind package under `backend/site`, then embed its production bundle in the existing Go API service. Keep the Vercel project root at `backend`. | Preserves one deployment and domain without Vercel Services or a second project; existing API routes remain intact. |
 
 ### 1.7 Important correction about "download any popular version"
 
@@ -284,7 +285,8 @@ These are engineering targets to validate by testing, not measured guarantees.
 | --- | --- | --- |
 | Desktop (primary) | Tauri 2 shell, Vue 3 UI, Go sidecar, SQLite, local package and media storage | Everything needed to run a service, fully offline |
 | Cloud (P1) | Go API on Vercel, existing VPS-hosted PostgreSQL database, background jobs, package distribution | Accounts, sync, backups, catalogue, YouVersion proxy |
-| Web (P1) | Vue 3 app on Vercel | Marketing site, documentation, web administration, account and licence management |
+| Public website (P1) | Vue 3/TypeScript/Tailwind app built into the Go API service on Vercel | Product information, verified downloads, legal and support pages |
+| Web administration (later) | Separate authenticated web app | Accounts, organisation management and licence administration |
 
 ### 3.2 Desktop process model
 
@@ -310,17 +312,19 @@ These are engineering targets to validate by testing, not measured guarantees.
 ### 3.4 Repository layout (monorepo)
 
 ```
-app/
-├── apps/
-│   ├── desktop/        # Tauri 2 project (src-tauri/ + Vue app)
-│   └── web/            # Vue site and admin (Vercel)
-├── packages/
-│   ├── renderer/       # slide renderer, themes, transitions
-│   ├── ui/             # design system components
-│   ├── api-client/     # generated TS client from OpenAPI
-│   └── shared-types/   # common TypeScript types
+.
+├── app/
+│   ├── apps/desktop/   # Tauri 2 project (src-tauri/ + Vue app)
+│   └── packages/
+│       ├── renderer/   # slide renderer, themes, transitions
+│       ├── ui/         # design system components
+│       ├── api-client/ # generated TS client from OpenAPI
+│       └── shared-types/ # common TypeScript types
 ├── backend/            # Go module (cloud API and sidecar share internal/)
-├── docs/               # this documentation pack
+│   ├── cmd/api/        # Vercel Go server
+│   ├── internal/website/ # embedded public-site handler and build output
+│   └── site/           # Vue/TypeScript/Tailwind public-site package
+├── Docs/               # this documentation pack
 └── tools/              # package builder, CI scripts
 ```
 
@@ -425,7 +429,7 @@ backend/
 
 ### 5.2 Conventions
 
-- Go 1.22 or newer; `chi` router; `slog` structured logging; `context` on every call; errors wrapped with `%w` and mapped to a stable error code set.
+- Go 1.27.4 or newer; `chi` router; `slog` structured logging; `context` on every call; errors wrapped with `%w` and mapped to a stable error code set.
 - Each domain package exposes a `Service` and a `Repository` interface. Handlers contain no business logic.
 - Configuration through environment variables with a typed config struct; secrets never logged.
 - OpenAPI is the contract. The TypeScript client is generated from it in CI.
@@ -919,17 +923,19 @@ All routes are versioned under `/api/v1`, return JSON, and use the error envelop
 
 Note: Bible full-text search is **not** a cloud endpoint, because the provider does not expose it; search runs locally on installed packages.
 
-### 10.4 Public website routes (planned)
+### 10.4 Public website routes
 
 | Route | Purpose |
 | --- | --- |
 | `/` | Public BibleStage product landing page |
 | `/downloads` | Verified desktop releases and, later, separately rights-checked Bible packages |
-| `/terms` | Terms of Use, reviewed before publication |
+| `/terms` | Terms of Use; legal review required before launch |
 | `/privacy` | Privacy Policy describing actual product and website data practices |
 | `/support` | Verified EKD Digital support and contact options |
 
-These pages are planned for `https://biblestage.ekddigital.com`. The current deployment exposes the Go backend; implementation must choose a Vercel routing/build arrangement that serves web assets while leaving `/api/v1/*` and its health checks working.
+The initial pages are implemented in `backend/site` and served by the existing Go service at `https://biblestage.ekddigital.com`. `backend/build.sh` builds the Tailwind-styled Vue bundle into `internal/website/dist` before compiling the Go binary, which embeds those assets. The Vercel project root remains `backend`; no second project or Services routing is required. The API handler retains `/api/v1/*`, and unknown API paths must not fall through to the website's single-page-app route. The pages are not live until the updated build is deployed. The legal pages are drafts and require review before launch.
+
+The target desktop platforms are Windows, macOS and mainstream Linux distributions. Exact minimum operating-system and hardware requirements must be published with the first verified installer rather than guessed before release.
 
 ### 10.3 Standards
 
@@ -1015,8 +1021,7 @@ A manual **pre-service test plan** (10 minutes) ships with every release: launch
 - GitHub Actions matrix: windows-latest, macos-latest (x64 and arm64), ubuntu-latest.
 - Steps: lint, test, build sidecar per target, build Tauri bundle, sign (Windows Authenticode, macOS Developer ID plus notarisation), upload artifacts, publish updater manifest.
 - Linux outputs: AppImage and `.deb` first, `.rpm` later.
-- Backend: connect the GitHub repository to Vercel with the project root set to `backend` and the Go Framework Preset. Vercel's Go runtime is currently Beta; the API listens on Vercel's `PORT`. Configure `DATABASE_URL` to point to PostgreSQL on the existing VPS and set `YOUVERSION_API_KEY` as encrypted Vercel environment variables (never commit them). No Vercel database is used. Confirm VPS firewall/TLS connectivity from the API, deploy, then assign `https://biblestage.ekddigital.com`.
-- Web: Vercel project for the Vue site, with preview deployments per pull request; environment variables hold only the public API base URL.
+- Backend and public website: connect the GitHub repository to Vercel with the project root set to `backend` and the Go Framework Preset. The `sh ./build.sh` command installs and builds the Vue/TypeScript/Tailwind package and compiles the Go server with the site embedded. Vercel's Go runtime is currently Beta; the server listens on Vercel's `PORT`. Configure `DATABASE_URL` to point to PostgreSQL on the existing VPS and set `YOUVERSION_API_KEY` as an encrypted Vercel environment variable (never commit it). No Vercel database is used. Confirm VPS firewall/TLS connectivity, deploy, then verify all public pages and `/api/v1/health` on `https://biblestage.ekddigital.com`.
 
 ### 12.3 Environments
 
