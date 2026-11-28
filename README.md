@@ -15,11 +15,12 @@ the public site, not the database. The production origin is
 `https://biblestage.ekddigital.com`.
 
 The public product website for this same domain is implemented in
-`backend/site`: landing page `/`, downloads `/downloads`, and legal and support
-pages. Its modular Vue 3/TypeScript/Tailwind source builds into the existing Go
-service. The pages are not live until deployed. Application and Bible package
-downloads will be published only with verified release metadata, checksums,
-and redistribution rights.
+`backend/site`: landing page `/`, downloads `/downloads`, documentation
+`/docs`, and legal and support pages. Its modular Vue 3/TypeScript/Tailwind
+source builds into the existing Go service. The pages are not live until
+the updated service is deployed. Application and Bible package downloads will
+be published only with verified release metadata, checksums, and redistribution
+rights.
 
 ## Development
 
@@ -29,8 +30,10 @@ The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
 `YOUVERSION_API_URL`, `BIBLE_PUBLIC_DOMAIN_API_URL`, `API_ADDR` and Vercel's
 `PORT` from the process environment. `BIBLE_PUBLIC_DOMAIN_API_URL` defaults to
 `https://bible-api.com`; the KJV default currently requires network access and
-is not yet bundled as an offline package. For local development the API also
-loads `bible/.env` without printing its values.
+is not yet bundled as an offline package. The current reader cannot browse
+installed Bible text offline; local package installation and book/chapter/verse
+browsing remain planned. For local development the API also loads `bible/.env`
+without printing its values.
 
 Start the API:
 
@@ -76,7 +79,7 @@ and `https://biblestage.ekddigital.com/api/v1` in production.
    `YOUVERSION_API_KEY` as encrypted project environment variables. Add
    `YOUVERSION_API_URL` only when overriding the default. No Vercel database is
    used. Do not put secret values in GitHub or this repository.
-4. Deploy, verify `/`, `/downloads`, `/terms`, `/privacy`, `/support`, and
+4. Deploy, verify `/`, `/downloads`, `/docs`, `/terms`, `/privacy`, `/support`, and
    `/api/v1/health`, then attach `https://biblestage.ekddigital.com` as the
    project's custom domain.
 

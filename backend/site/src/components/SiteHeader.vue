@@ -7,6 +7,7 @@ const route = useRoute();
 const navigation = [
   { label: "Features", to: "/#features" },
   { label: "Downloads", to: "/downloads" },
+  { label: "Docs", to: "/docs" },
   { label: "About", to: "/#about" },
   { label: "Support", to: "/support" },
 ];

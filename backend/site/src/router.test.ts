@@ -11,6 +11,7 @@ describe("public website routes", () => {
 
   it.each([
     ["/", "home"],
+    ["/docs", "docs"],
     ["/downloads", "downloads"],
     ["/terms", "terms"],
     ["/privacy", "privacy"],

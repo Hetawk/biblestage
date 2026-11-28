@@ -13,7 +13,7 @@
         <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">Email support</p>
         <h2 class="mt-4 font-display text-3xl">Talk with our team</h2>
         <p class="mt-3 text-sm leading-6 text-muted">
-          Tell us what you are working on and how BibleStage can better serve your church or community.
+          Tell us how you use BibleStage and how it can better serve you, your group, or your organization.
         </p>
         <a
           class="mt-6 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-dark"

@@ -10,7 +10,7 @@
           Prepare and <span class="text-[#e1ba7c]">present Bible passages.</span>
         </h1>
         <p class="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-          BibleStage is desktop software for church teams to prepare Bible passages and display them during services, Bible studies, and other gatherings.
+          BibleStage helps individuals, groups, and organizations prepare Bible passages for personal study, teaching, worship, and presentations.
         </p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <RouterLink
@@ -29,41 +29,35 @@
         </div>
         <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-white/65">
           <li>KJV-first</li>
-          <li>Designed for church teams</li>
+          <li>For individuals and groups</li>
           <li>No paid access</li>
         </ul>
       </div>
 
-      <div class="relative mx-auto w-full max-w-xl lg:ml-auto">
+      <figure class="relative mx-auto w-full max-w-xl lg:ml-auto">
         <div class="absolute -inset-5 rounded-[2rem] bg-[#d2a35a]/10 blur-2xl"></div>
-        <div class="scripture-art relative rounded-2xl border border-white/10 p-6 shadow-2xl shadow-black/30 sm:p-9">
-          <div class="flex items-center justify-between border-b border-white/10 pb-5">
-            <div class="flex items-center gap-3">
-              <img class="size-9 object-contain" src="/BibleStage-Logo.png" alt="" />
+        <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#211e1a] shadow-2xl shadow-black/30">
+          <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+            <div class="flex items-center gap-2.5">
+              <img class="size-7 object-contain" src="/BibleStage-Logo.png" alt="" />
               <span class="text-xs font-semibold tracking-wide text-white/80">BIBLESTAGE</span>
             </div>
             <span class="rounded-full border border-white/15 px-3 py-1 text-[10px] font-medium tracking-wide text-white/65">
-              PRESENTATION VIEW
+              DEVELOPMENT PREVIEW
             </span>
           </div>
-          <div class="flex min-h-64 flex-col justify-center py-9 text-center sm:min-h-72">
-            <p class="font-display text-3xl leading-tight tracking-tight text-white sm:text-4xl">
-              The Lord is my shepherd;
-            </p>
-            <p class="mt-3 font-display text-3xl leading-tight tracking-tight text-white sm:text-4xl">
-              I shall not want.
-            </p>
-            <p class="mt-7 text-xs font-semibold tracking-[0.2em] text-[#e1ba7c]">PSALM 23:1 · KJV</p>
-          </div>
-          <div class="flex items-center justify-between border-t border-white/10 pt-4 text-[10px] text-white/45">
-            <span>Audience display · KJV</span>
-            <span>01 / 01</span>
-          </div>
+          <img
+            class="block h-auto w-full"
+            src="/docs/screenshots/bible-reader-kjv.png"
+            alt="BibleStage desktop development preview showing the Bible reader with KJV John 3:16."
+            width="1440"
+            height="900"
+          />
         </div>
-        <p class="relative mt-4 text-center text-xs text-white/45">
-          Example of the audience display
-        </p>
-      </div>
+        <figcaption class="relative mt-4 text-center text-xs text-white/55">
+          BibleStage desktop preview · macOS browser capture
+        </figcaption>
+      </figure>
     </div>
   </section>
 </template>

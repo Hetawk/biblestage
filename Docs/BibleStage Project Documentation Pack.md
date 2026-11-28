@@ -31,7 +31,7 @@ Documents 03 to 12 follow in the next tabs of this project.
 
 ### 1.1 Vision
 
-Build a modern Bible presentation platform that works the same on **Windows, macOS and Linux**, keeps working with **no internet connection**, and gives churches a far better look and workflow than BibleShow, which is Windows-only. BibleShow is a functional reference (what operators need during a service), not a design to copy.
+Build a modern Bible presentation platform for individuals, study groups, churches, educators, and other organizations. It should work across **Windows, macOS and Linux**, keep core reading and presentation workflows available **without internet access**, and improve on BibleShow's operator workflows without copying its design.
 
 ### 1.2 What we learned from BibleShow
 
@@ -86,8 +86,10 @@ We will re-read the official operation page while writing document 08 and tick o
 | D10 | Tailwind CSS is the styling system for desktop and future web UI; shared design tokens and small global rules live in CSS. | Consistent styling workflow and responsive design. |
 | D11 | Keep UI, API clients, domain types, state and reusable components in focused modules; avoid monolithic application files. | Easier review, testing and future feature work. |
 | D12 | KJV (`bibleapi:kjv`) is the default English translation. Route it through the public-domain provider when online; never silently replace it with another version. | Matches the project's default-version requirement while keeping provider licensing explicit. |
-| D13 | Build a public-facing product website in this repository. Serve its landing page at `https://biblestage.ekddigital.com/`, downloads at `/downloads`, and legal/support pages on the same origin; keep the Go API under `/api/v1`. | One memorable public link while protecting existing backend routes. Hosting and routing changes must be validated before launch. |
+| D13 | Build a public-facing product website in this repository. Serve its landing page at `https://biblestage.ekddigital.com/`, downloads at `/downloads`, documentation at `/docs`, and legal/support pages on the same origin; keep the Go API under `/api/v1`. | One memorable public link while protecting existing backend routes. Hosting and routing changes must be validated before launch. |
 | D14 | Build the public pages as a modular Vue 3/TypeScript/Tailwind package under `backend/site`, then embed its production bundle in the existing Go API service. Keep the Vercel project root at `backend`. | Preserves one deployment and domain without Vercel Services or a second project; existing API routes remain intact. |
+| D15 | Describe BibleStage for individuals, study groups, churches, educators, and organizations; do not imply that it is only for church use. | Keep product positioning consistent with the software's broader audience. |
+| D16 | Installed, rights-cleared Bible packages are the primary source for passage reading and browsing; online APIs supplement the library and are never required to read installed text. | Keep reading and presentation available when the network or provider API is unavailable. |
 
 ### 1.7 Important correction about "download any popular version"
 
@@ -152,6 +154,8 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-BIB-10 | Provide book/chapter/verse selectors, quick context navigation, adjacent-verse or chapter browsing, and adjustable browser text size. | P1 |
 | FR-BIB-11 | Local search supports book-range filters and optional accent-insensitive matching. Wildcards are `?` (one character), `*` (any sequence), `<term` (word-prefix match) and `term>` (word-suffix match). | P1 |
 | FR-BIB-12 | Provide a visible text-size control so readers can enlarge or reduce Bible text without changing the source text or passage. | MVP |
+| FR-BIB-13 | For an installed translation, let users choose a version, book, chapter, and verse; show the chapter text and let them select a verse or range for the reader, preview, or presentation list without an API request. | MVP |
+| FR-BIB-14 | Let users add another installed or online-available translation in a selected language and keep its passage reference synchronized with the primary translation; show clear availability and licensing status. | MVP |
 
 ### 2.4 Functional requirements: Bible Library and packages
 
@@ -209,6 +213,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-THM-06 | Built-in background assets are bundled locally for offline use; live slides never depend on a remote image URL. | MVP |
 | FR-THM-07 | Choose a bundled image/vector background or a non-image solid/gradient background independently of scripture typography. | MVP |
 | FR-THM-08 | Preview background and typography changes together; retain readable white scripture with a dark overlay or backing surface. | MVP |
+| FR-THM-09 | Expand the locally bundled theme set with dark, nature-inspired, and celestial-style SVG backgrounds; validate scripture contrast and record each asset's provenance and licence. | P1 |
 | FR-LIB-11 | Filter the Bible library by language and installation status; allow a local display-name override without changing provider metadata. | P1 |
 | FR-LIB-12 | Order available English translations KJV, ESV, NIV, NLT, BSB, then retain provider order for other entries; never add an unavailable version just to fill the preferred order. | MVP |
 | FR-SNG-01 | Song library: title, author, copyright, CCLI number (optional), sections (verse, chorus, bridge, tag), arrangement order, multi-language lyrics. | P1 |
@@ -225,6 +230,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-WEB-03 | Publish Terms of Use, Privacy Policy, software license, and support/contact pages; obtain legal review for legal terms before launch. | P1 |
 | FR-WEB-04 | Serve the public pages at the production domain root and `/downloads` while preserving all existing `/api/v1` endpoints. | P1 |
 | FR-WEB-05 | List Bible version packages only when the exact text edition's redistribution rights are confirmed; show its version, language, license/attribution, and checksum. | P1 |
+| FR-WEB-06 | Provide `/docs` with getting-started instructions, verified current workflows, shortcut availability, platform status, app screenshots, and a clear distinction between available and planned features. | P1 |
 | FR-KEY-01 | Configurable shortcuts; global hotkeys where the OS allows (on macOS and some Linux compositors this needs permissions). | MVP |
 | FR-KEY-02 | Defaults: Next, Previous, Show/Hide, Freeze, Send preview to live, Focus reference box. | MVP |
 | FR-KEY-03 | Provide discoverable defaults for help, reference search, programme list, preview/live, hide, freeze and previous/next navigation; avoid conflicting system shortcuts. | P1 |
@@ -929,11 +935,14 @@ Note: Bible full-text search is **not** a cloud endpoint, because the provider d
 | --- | --- |
 | `/` | Public BibleStage product landing page |
 | `/downloads` | Verified desktop releases and, later, separately rights-checked Bible packages |
+| `/docs` | Getting started, current operating guide, screenshot gallery, shortcut status, and platform notes |
 | `/terms` | Terms of Use; legal review required before launch |
 | `/privacy` | Privacy Policy describing actual product and website data practices |
 | `/support` | Verified EKD Digital support and contact options |
 
 The initial pages are implemented in `backend/site` and served by the existing Go service at `https://biblestage.ekddigital.com`. `backend/build.sh` builds the Tailwind-styled Vue bundle into `internal/website/dist` before compiling the Go binary, which embeds those assets. The Vercel project root remains `backend`; no second project or Services routing is required. The API handler retains `/api/v1/*`, and unknown API paths must not fall through to the website's single-page-app route. The pages are not live until the updated build is deployed. The legal pages are drafts and require review before launch.
+
+The public guide must document the current app accurately. Screenshots are captured from the running development preview and labeled with their capture environment; they must not be presented as native Windows or Linux screenshots unless captured and verified on those systems. BibleShow informs workflow requirements only; its manual text, images, and interface design are not copied.
 
 The target desktop platforms are Windows, macOS and mainstream Linux distributions. Exact minimum operating-system and hardware requirements must be published with the first verified installer rather than guessed before release.
 

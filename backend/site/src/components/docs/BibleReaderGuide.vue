@@ -1,0 +1,37 @@
+<template>
+  <section id="bible-reader" class="scroll-mt-28 border-t border-border pt-10" aria-labelledby="bible-reader-title">
+    <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">02 · Reader and preview</p>
+    <h2 id="bible-reader-title" class="mt-3 font-display text-3xl leading-tight sm:text-4xl">
+      Prepare a presentation preview
+    </h2>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
+      <article class="rounded-xl border border-border bg-white/60 p-5">
+        <h3 class="font-semibold">Compare languages</h3>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
+          <li>Expand <strong>Add a second language</strong>.</li>
+          <li>Choose a language and an available translation.</li>
+          <li>Open a passage; the preview places both translations on the same screen.</li>
+        </ol>
+        <p class="mt-3 text-xs leading-5 text-muted">
+          Available translations depend on provider access and each edition's terms.
+        </p>
+      </article>
+      <article class="rounded-xl border border-border bg-white/60 p-5">
+        <h3 class="font-semibold">Adjust the preview</h3>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted">
+          <li>Select a background from the preview's background choices.</li>
+          <li>Use the text-size slider to adjust reading and slide text.</li>
+          <li>Use <strong>Clear</strong> to remove the current passage.</li>
+        </ul>
+      </article>
+    </div>
+
+    <aside class="mt-6 rounded-xl border border-gold/30 bg-gold/10 p-5" role="note">
+      <h3 class="font-semibold text-ink">Preview only in this build</h3>
+      <p class="mt-2 text-sm leading-6 text-muted">
+        The reader and slide preview are for preparation. The current build does not send content to a live projector or audience display.
+      </p>
+    </aside>
+  </section>
+</template>

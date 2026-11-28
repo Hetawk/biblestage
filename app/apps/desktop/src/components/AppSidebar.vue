@@ -51,12 +51,6 @@ const navItems = [
           {{ item.icon }}
         </span>
         <span class="hidden flex-1 text-left text-[13px] md:inline">{{ item.label }}</span>
-        <span
-          v-if="item.label === 'Studio'"
-          class="hidden font-mono text-[10px] text-muted lg:inline"
-        >
-          ⌘1
-        </span>
       </button>
     </nav>
 

@@ -4,8 +4,7 @@
       <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-gold-light">About BibleStage</p>
       <h1 class="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">Built to serve</h1>
       <p class="mt-3 max-w-2xl text-sm leading-6 text-subtle">
-        BibleStage is a free, open-source Bible presentation app built by EKD Digital to help churches
-        share scripture clearly and reliably.
+        BibleStage is free-to-use desktop software from EKD Digital for individuals, groups, and organizations to prepare and present Bible passages.
       </p>
     </header>
 

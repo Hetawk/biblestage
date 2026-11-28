@@ -29,6 +29,7 @@ const year = new Date().getFullYear();
         <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Explore</h2>
         <div class="mt-4 flex flex-col items-start gap-3 text-sm">
           <RouterLink class="hover:text-gold-dark" to="/downloads">Downloads</RouterLink>
+          <RouterLink class="hover:text-gold-dark" to="/docs">Documentation</RouterLink>
           <RouterLink class="hover:text-gold-dark" to="/support">Support</RouterLink>
           <RouterLink class="hover:text-gold-dark" to="/terms">Terms of Use</RouterLink>
           <RouterLink class="hover:text-gold-dark" to="/privacy">Privacy</RouterLink>

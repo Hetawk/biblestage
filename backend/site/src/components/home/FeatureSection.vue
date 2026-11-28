@@ -7,7 +7,7 @@
           Tools for Bible presentations
         </h2>
         <p class="mt-5 text-base leading-7 text-muted">
-          Prepare passages, review supported translations, and display Bible text for your congregation.
+          Prepare passages, review supported translations, and shape Bible text for personal study, teaching, worship, and group presentations.
         </p>
       </div>
 

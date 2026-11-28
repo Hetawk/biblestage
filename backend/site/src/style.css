@@ -57,12 +57,6 @@ button:focus-visible {
     linear-gradient(135deg, #211d18 0%, #272a22 100%);
 }
 
-.scripture-art {
-  background:
-    radial-gradient(ellipse at 80% 10%, rgb(209 167 99 / 22%), transparent 42%),
-    linear-gradient(145deg, #20271f 0%, #111511 100%);
-}
-
 .prose-copy {
   color: var(--color-muted);
   font-size: 0.95rem;
