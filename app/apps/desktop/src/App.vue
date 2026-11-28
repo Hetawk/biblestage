@@ -26,6 +26,12 @@ function handleFullscreenChange(): void {
   }
 }
 
+function handleFocusModeKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape" && focusMode.value) {
+    void toggleFocusMode();
+  }
+}
+
 async function toggleFocusMode(): Promise<void> {
   focusModeError.value = "";
   if (focusMode.value) {
@@ -54,8 +60,14 @@ async function toggleFocusMode(): Promise<void> {
   }
 }
 
-onMounted(() => document.addEventListener("fullscreenchange", handleFullscreenChange));
-onBeforeUnmount(() => document.removeEventListener("fullscreenchange", handleFullscreenChange));
+onMounted(() => {
+  document.addEventListener("fullscreenchange", handleFullscreenChange);
+  document.addEventListener("keydown", handleFocusModeKeydown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  document.removeEventListener("keydown", handleFocusModeKeydown);
+});
 </script>
 
 <template>
