@@ -7,6 +7,14 @@
 
     <div class="mt-6 grid gap-6 md:grid-cols-2">
       <article class="rounded-xl border border-border bg-white/60 p-5">
+        <h3 class="font-semibold">Browse or search for a passage</h3>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
+          <li>Choose a book, chapter, and verse from the selectors.</li>
+          <li>Or enter a USFM reference such as <code>JHN.3.16-18</code>.</li>
+          <li>Select a translation and choose <strong>Open passage</strong>.</li>
+        </ol>
+      </article>
+      <article class="rounded-xl border border-border bg-white/60 p-5">
         <h3 class="font-semibold">Compare languages</h3>
         <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-muted">
           <li>Expand <strong>Add a second language</strong>.</li>
@@ -23,6 +31,7 @@
           <li>Filter the background library to original artwork, photos, or gradients, then choose a local background.</li>
           <li>Use the text-size slider to adjust reading and slide text.</li>
           <li>Use <strong>Clear</strong> to remove the current passage.</li>
+          <li>Choose <strong>Focus</strong> to hide navigation; use <strong>Exit focus</strong> or Escape to return.</li>
         </ul>
         <p class="mt-3 text-xs leading-5 text-muted">
           Background files are bundled with the app and do not require an image API or internet connection.

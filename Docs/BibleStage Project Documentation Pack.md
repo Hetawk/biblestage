@@ -93,8 +93,13 @@ We will re-read the official operation page while writing document 08 and tick o
 | D17 | Use EKD Digital's official tagline exactly: “Building a Better World Through KINGDOM Principles.” | Keep company references consistent with the EKD Digital codebase and brand. |
 | D18 | Bundle approved presentation backgrounds as optimized local assets. The app must not request background images from an API or remote URL; retain photographer, source ID, and licence details in the asset registry. | Keep presentations available offline and avoid image latency or broken remote links. |
 | D19 | Keep installed Bible text and user data on-device in SQLite packages and the local SQLite registry; use remote PostgreSQL for catalogue, licence, entitlement, and package-delivery metadata only. | Separate offline operation and private content from cloud metadata; never sync Bible text unless its licence explicitly permits it. |
-| D20 | A Bible edition's offline-download feature in another vendor's consumer app does not grant BibleStage permission to store, download, or redistribute that text. | Require rights for the exact edition and use before adding it to BibleStage's offline catalogue. |
-| D21 | Public setup and operating guides use screenshots from the actual app, with focused crops or callouts when they clarify a step; label the capture platform and distinguish implemented from planned features. | Make instructions actionable without presenting mockups or unverified platform behavior as fact. |
+| D20 | Treat API access, each edition's license agreement, and the software's no-resale license as separate grants. Offer local downloads only within the exact edition license's scope. | Avoid assuming that free software distribution or access through another app settles offline storage and redistribution rights. |
+| D21 | Public setup and operating guides use screenshots from the actual app, with focused crops or callouts when they clarify a step; use accurate alt text, short captions, and distinguish implemented from planned features. | Make instructions actionable without cluttering the guide with capture-tool details or presenting mockups as fact. |
+| D22 | Keep the desktop sidebar compact by default and let users expand it; the workspace should use the available window width rather than a narrow centered canvas. | Preserve room for passage preparation and preview controls. |
+| D23 | Provide a focus mode that hides navigation and the app header, requests native full-screen when available, and always offers an obvious way to exit. | Let users concentrate on the Bible reader and presentation preview. |
+| D24 | Offer book, chapter, and verse selectors alongside free-form USFM reference entry. Selector changes update the reference; typed queries remain supported. | Make passage lookup usable both by browsing and direct search. |
+| D25 | The YouVersion Platform requires developers to accept license agreements for the Bible versions they use. Verify each agreement's permitted uses before adding local storage or package distribution; do not infer those rights from the consumer app. | Base Bible text delivery on the edition-specific grant, not assumptions about whether the app charges users. |
+| D26 | Show +86 18506832159 as both a phone and WhatsApp contact, while retaining the existing Liberia phone contact. | Keep published contact channels consistent. |
 
 ### 1.7 Important correction about "download any popular version"
 
@@ -153,6 +158,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-BIB-04 | Switch the active translation without restarting. | MVP |
 | FR-BIB-05 | Show 2 to 4 translations in a side-by-side or stacked parallel layout, with synchronized reference navigation. | MVP |
 | FR-BIB-06 | Local full-text search (words, phrases, within a book or testament) across installed packages using an offline index. | MVP |
+| FR-BIB-07 | Browse a passage by book, chapter, and verse, or enter a USFM reference directly; both paths use the same passage lookup. | MVP |
 | FR-BIB-07 | Open any search result in the reader or send it straight to the preview. | MVP |
 | FR-BIB-08 | Versification handling so verse numbers map correctly between translations that differ. | P1 |
 | FR-BIB-09 | Cross-references and word lookups where licensed data exists. | P2 |
@@ -233,13 +239,14 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-PREF-02 | Browser preferences include font controls and a choice of full-chapter or limited-context reading view. | P1 |
 | FR-PREF-03 | About and Support presents verified EKD Digital information, support contacts, license status, and a contact route for sponsorship or patronage; BibleStage does not process payments. | MVP |
 | FR-PREF-04 | The primary sidebar remains visible while workspace content scrolls and can scroll independently when its navigation exceeds the viewport. | MVP |
+| FR-PREF-05 | Start with a compact icon sidebar, allow expansion/collapse, and provide an exit-safe focus mode that hides navigation and app chrome while using the available screen. | MVP |
 | FR-WEB-01 | Public landing page explains BibleStage's purpose, features, supported platforms, system requirements, license, and how to get started. | P1 |
 | FR-WEB-02 | `/downloads` lists verified application releases by version and platform, with release notes, file size, checksum, and download links. | P1 |
 | FR-WEB-03 | Publish Terms of Use, Privacy Policy, software license, and support/contact pages; obtain legal review for legal terms before launch. | P1 |
 | FR-WEB-04 | Serve the public pages at the production domain root and `/downloads` while preserving all existing `/api/v1` endpoints. | P1 |
 | FR-WEB-05 | List Bible version packages only when the exact text edition's redistribution rights are confirmed; show its version, language, license/attribution, and checksum. | P1 |
 | FR-WEB-06 | Provide `/docs` with getting-started instructions, verified current workflows, shortcut availability, platform status, app screenshots, and a clear distinction between available and planned features. | P1 |
-| FR-WEB-07 | Use task-focused screenshots in setup and operating guides; add a crop, highlight, or arrow when it helps locate a specific control, and label the capture environment. | P1 |
+| FR-WEB-07 | Use task-focused screenshots in setup and operating guides; add a crop, highlight, or arrow when it helps locate a specific control, with accurate alt text and concise captions. | P1 |
 | FR-KEY-01 | Configurable shortcuts; global hotkeys where the OS allows (on macOS and some Linux compositors this needs permissions). | MVP |
 | FR-KEY-02 | Defaults: Next, Previous, Show/Hide, Freeze, Send preview to live, Focus reference box. | MVP |
 | FR-KEY-03 | Provide discoverable defaults for help, reference search, programme list, preview/live, hide, freeze and previous/next navigation; avoid conflicting system shortcuts. | P1 |
@@ -953,7 +960,9 @@ Note: Bible full-text search is **not** a cloud endpoint, because the provider d
 
 The initial pages are implemented in `backend/site` and served by the existing Go service at `https://biblestage.ekddigital.com`. `backend/build.sh` builds the Tailwind-styled Vue bundle into `internal/website/dist` before compiling the Go binary, which embeds those assets. The Vercel project root remains `backend`; no second project or Services routing is required. The API handler retains `/api/v1/*`, and unknown API paths must not fall through to the website's single-page-app route. The pages are not live until the updated build is deployed. The legal pages are drafts and require review before launch.
 
-The public guide must document the current app accurately. Screenshots are captured from the running development preview and labeled with their capture environment; they must not be presented as native Windows or Linux screenshots unless captured and verified on those systems. Use focused screenshots or callouts to identify controls in task steps. BibleShow informs workflow requirements only; its manual text, images, and interface design are not copied.
+The public guide must document the current app accurately. Use real app screenshots, focused crops, and callouts only where they clarify a step; keep captions concise and distinguish implemented features from planned ones. BibleShow informs workflow requirements only; its manual text, images, and interface design are not copied.
+
+The YouVersion Platform API documentation instructs developers to accept the license agreements for the Bible versions they use and provides per-edition license metadata. Check the exact agreement and permitted-use scope before implementing local downloads or redistribution; the BibleStage software license does not grant rights to the Bible text. See [YouVersion API Usage](https://developers.youversion.com/api-usage) and [YouVersion Licenses API](https://developers.youversion.com/api/licenses).
 
 The target desktop platforms are Windows, macOS and mainstream Linux distributions. Exact minimum operating-system and hardware requirements must be published with the first verified installer rather than guessed before release.
 

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
+import { bibleBooks } from "../bibleBooks";
+import { formatVerseReference, parseVerseReference } from "../passageSelection";
 import type { Translation } from "../../../types/bible";
 
 const reference = defineModel<string>("reference", { required: true });
@@ -18,6 +20,17 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ submit: [] }>();
+const initialSelection = parseVerseReference(reference.value);
+const selectedBookCode = ref(initialSelection?.bookCode ?? "JHN");
+const selectedChapter = ref(String(initialSelection?.chapter ?? 3));
+const selectedVerse = ref(String(initialSelection?.verse ?? 16));
+const selectedBook = computed(
+  () => bibleBooks.find((book) => book.code === selectedBookCode.value) ?? bibleBooks[0],
+);
+const chapterOptions = computed(() =>
+  Array.from({ length: selectedBook.value.chapters }, (_, index) => index + 1),
+);
+const verseOptions = Array.from({ length: 176 }, (_, index) => index + 1);
 const languages = [
   { code: "fr", label: "French" },
   { code: "es", label: "Spanish" },
@@ -28,6 +41,36 @@ const languages = [
 const hasKJV = computed(() =>
   props.translations.some((translation) => String(translation.id) === "bibleapi:kjv"),
 );
+
+watch(
+  reference,
+  (value) => {
+    const selection = parseVerseReference(value);
+    if (!selection || !bibleBooks.some((book) => book.code === selection.bookCode)) return;
+    selectedBookCode.value = selection.bookCode;
+    selectedChapter.value = String(selection.chapter);
+    selectedVerse.value = String(selection.verse);
+  },
+  { flush: "sync" },
+);
+
+watch(selectedBookCode, () => {
+  if (Number(selectedChapter.value) > selectedBook.value.chapters) {
+    selectedChapter.value = "1";
+  }
+});
+
+watch([selectedBookCode, selectedChapter, selectedVerse], () => {
+  const chapter = Number(selectedChapter.value);
+  const verse = Number(selectedVerse.value);
+  if (chapter > selectedBook.value.chapters || verse < 1 || verse > verseOptions.length) return;
+
+  reference.value = formatVerseReference({
+    bookCode: selectedBookCode.value,
+    chapter,
+    verse,
+  });
+});
 </script>
 
 <template>
@@ -41,8 +84,47 @@ const hasKJV = computed(() =>
     </div>
 
     <form class="mt-5" @submit.prevent="emit('submit')">
+      <fieldset class="mb-4 grid grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))] gap-2" aria-label="Browse passage">
+        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="book">
+          Book
+          <select
+            id="book"
+            v-model="selectedBookCode"
+            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+          >
+            <option v-for="book in bibleBooks" :key="book.code" :value="book.code">
+              {{ book.name }}
+            </option>
+          </select>
+        </label>
+        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="chapter">
+          Chapter
+          <select
+            id="chapter"
+            v-model="selectedChapter"
+            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+          >
+            <option v-for="chapter in chapterOptions" :key="chapter" :value="String(chapter)">
+              {{ chapter }}
+            </option>
+          </select>
+        </label>
+        <label class="grid min-w-0 gap-1.5 text-[10px] font-semibold text-subtle" for="verse">
+          Verse
+          <select
+            id="verse"
+            v-model="selectedVerse"
+            class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+          >
+            <option v-for="verse in verseOptions" :key="verse" :value="String(verse)">
+              {{ verse }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+
       <label class="mb-2 block text-[11px] font-semibold text-subtle" for="reference">
-        USFM reference
+        Or enter a reference
       </label>
       <div class="flex flex-col gap-2 sm:flex-row">
         <div class="relative min-w-0 flex-1">

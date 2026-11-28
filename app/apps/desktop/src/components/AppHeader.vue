@@ -5,10 +5,12 @@ defineProps<{
   currentSection: string;
   apiStatus: ApiStatus;
 }>();
+
+const emit = defineEmits<{ toggleFocusMode: [] }>();
 </script>
 
 <template>
-  <header class="flex h-16 items-center justify-between border-b border-white/10 px-4 sm:px-7 lg:px-10">
+  <header class="flex h-16 items-center justify-between border-b border-white/10 px-4 sm:px-5 lg:px-7">
     <div class="flex items-center gap-2.5 text-xs text-muted">
       <span>Workspace</span>
       <span aria-hidden="true">/</span>
@@ -29,6 +31,16 @@ defineProps<{
           {{ apiStatus === "checking" ? "Connecting" : apiStatus === "ready" ? "API connected" : "API offline" }}
         </span>
       </span>
+      <button
+        class="inline-flex h-8 items-center gap-2 rounded-md border border-white/15 px-2.5 text-[10px] font-medium text-subtle transition hover:border-gold/60 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
+        type="button"
+        aria-label="Enter focus mode"
+        title="Focus mode"
+        @click="emit('toggleFocusMode')"
+      >
+        <span aria-hidden="true">⛶</span>
+        <span class="hidden sm:inline">Focus</span>
+      </button>
       <button
         class="grid size-7 place-items-center rounded-full border border-white/15 text-xs text-subtle transition hover:border-gold/60 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
         type="button"

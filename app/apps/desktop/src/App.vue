@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import AppHeader from "./components/AppHeader.vue";
 import AppSidebar from "./components/AppSidebar.vue";
 import AboutView from "./features/about/AboutView.vue";
@@ -7,6 +7,9 @@ import BibleWorkspace from "./features/bible/BibleWorkspace.vue";
 import type { ApiStatus } from "./types/bible";
 
 const currentSection = ref("Bible");
+const sidebarCollapsed = ref(true);
+const focusMode = ref(false);
+const focusModeError = ref("");
 const apiStatus = ref<ApiStatus>("checking");
 const workspaceMessage = computed(
   () => `${currentSection.value} workspace is part of the BibleStage roadmap.`,
@@ -15,16 +18,68 @@ const workspaceMessage = computed(
 function selectSection(section: string): void {
   currentSection.value = section;
 }
+
+function handleFullscreenChange(): void {
+  if (!document.fullscreenElement && focusMode.value) {
+    focusMode.value = false;
+    focusModeError.value = "";
+  }
+}
+
+async function toggleFocusMode(): Promise<void> {
+  focusModeError.value = "";
+  if (focusMode.value) {
+    focusMode.value = false;
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch (error) {
+        focusModeError.value = error instanceof Error ? error.message : "Could not exit full-screen mode.";
+      }
+    }
+    return;
+  }
+
+  focusMode.value = true;
+  if (!document.fullscreenEnabled) {
+    focusModeError.value = "Full-screen is unavailable in this browser; focus layout remains active.";
+    return;
+  }
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch (error) {
+    focusModeError.value = error instanceof Error
+      ? `Full-screen could not start: ${error.message}`
+      : "Full-screen could not start; focus layout remains active.";
+  }
+}
+
+onMounted(() => document.addEventListener("fullscreenchange", handleFullscreenChange));
+onBeforeUnmount(() => document.removeEventListener("fullscreenchange", handleFullscreenChange));
 </script>
 
 <template>
   <div class="flex min-h-screen bg-ink text-text">
-    <AppSidebar :current-section="currentSection" @navigate="selectSection" />
+    <AppSidebar
+      v-if="!focusMode"
+      :current-section="currentSection"
+      :collapsed="sidebarCollapsed"
+      @navigate="selectSection"
+      @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
+    />
 
     <div class="min-w-0 flex-1">
-      <AppHeader :current-section="currentSection" :api-status="apiStatus" />
+      <AppHeader
+        v-if="!focusMode"
+        :current-section="currentSection"
+        :api-status="apiStatus"
+        @toggle-focus-mode="toggleFocusMode"
+      />
 
-      <main class="mx-auto min-h-[calc(100vh-4rem)] max-w-[1500px] px-4 py-7 sm:px-7 lg:px-10">
+      <main
+        class="w-full"
+        :class="focusMode ? 'min-h-screen px-3 py-4 sm:px-5 lg:px-7' : 'min-h-[calc(100vh-4rem)] px-3 py-5 sm:px-5 lg:px-7'"
+      >
         <BibleWorkspace
           v-if="currentSection === 'Bible'"
           @status-change="apiStatus = $event"
@@ -52,5 +107,22 @@ function selectSection(section: string): void {
         </section>
       </main>
     </div>
+
+    <button
+      v-if="focusMode"
+      class="fixed right-4 top-4 z-50 rounded-lg border border-white/20 bg-ink/90 px-3 py-2 text-xs font-medium text-text shadow-lg backdrop-blur transition hover:border-gold/60 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-light"
+      type="button"
+      aria-label="Exit focus mode"
+      @click="toggleFocusMode"
+    >
+      Exit focus
+    </button>
+    <p
+      v-if="focusModeError"
+      class="fixed bottom-4 left-4 z-50 max-w-md rounded-lg border border-gold/30 bg-surface px-4 py-3 text-xs text-text shadow-xl"
+      role="status"
+    >
+      {{ focusModeError }}
+    </p>
   </div>
 </template>
