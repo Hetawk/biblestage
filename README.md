@@ -1,13 +1,15 @@
 # BibleStage
 
-BibleStage is a free-to-use, source-available Bible presentation app in
-development under the BibleStage Free Use and No-Resale License. You may use,
-modify, and share the software for free, including within a business, but you
-may not sell it or charge for access to it.
+BibleStage is free-to-use, source-available Bible presentation software for
+preparing Scripture, navigating Bible translations, and projecting passages
+live on macOS and Windows. It is distributed under the BibleStage Free Use and
+No-Resale License. You may use, modify, and share the software for free,
+including within a business, but you may not sell it or charge for access to
+it.
 
 Because this license restricts resale and paid access, it is not an
-OSI-approved open-source license. The custom terms should receive legal review
-before public release.
+OSI-approved open-source license. Review the terms before use; they have not
+been reviewed by legal counsel.
 The stack is a modular Vue 3/TypeScript desktop app styled with Tailwind, a Go
 backend, local SQLite for offline desktop data, and PostgreSQL for cloud
 services. PostgreSQL remains on the existing VPS; Vercel hosts the Go API and
@@ -17,10 +19,9 @@ the public site, not the database. The production origin is
 The public product website for this same domain is implemented in
 `backend/site`: landing page `/`, downloads `/downloads`, documentation
 `/docs`, and legal and support pages. Its modular Vue 3/TypeScript/Tailwind
-source builds into the existing Go service. The pages are not live until
-the updated service is deployed. Application and Bible package downloads will
-be published only with verified release metadata, checksums, and redistribution
-rights.
+source builds into the existing Go service. Desktop installers are distributed
+through GitHub Releases with SHA-256 checksums. Bible text packages are
+separate and offered only when redistribution rights are confirmed.
 
 ## Development
 

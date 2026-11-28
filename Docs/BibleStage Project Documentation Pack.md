@@ -861,7 +861,7 @@ UI font Inter; scripture font a readable serif option (for example Source Serif)
 
 #### Logo usage
 
-The supplied `BibleStage-Logo.png` is used in the desktop sidebar and scripture preview; `BibleStage-Logo.ico` is used as the browser favicon. Both are copied byte-for-byte into the desktop public assets. Tauri's multi-size native icons are generated from the PNG for platform packaging. Keep the artwork at its designed aspect ratio, preserve clear space around it, and do not recolour or stretch it.
+The high-resolution `BibleStage-Logo.png` is the artwork source for the website, desktop sidebar, and scripture preview. The desktop public copy is resized to 512 pixels on its longest edge, preserving the original aspect ratio while reducing installer size. The desktop UI uses that PNG as its browser favicon; Tauri's multi-size native icons are packaged separately. Keep the artwork's aspect ratio and clear space, and do not recolour or stretch it.
 
 ### 9.4 Navigation
 

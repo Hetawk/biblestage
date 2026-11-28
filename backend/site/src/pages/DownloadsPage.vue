@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { detectDownloadPlatform, type DownloadPlatform } from "../data/downloadPlatform";
 import { getPublicReleaseCatalog, releases, type PublicArtifact } from "../data/releases";
 
 const catalog = computed(() => getPublicReleaseCatalog(releases));
+const detectedPlatform = ref<DownloadPlatform | null>(null);
+
+onMounted(() => {
+  detectedPlatform.value = detectDownloadPlatform(navigator.userAgent);
+});
+
 const platformGroups = computed(() =>
   [
     {
@@ -17,7 +24,13 @@ const platformGroups = computed(() =>
       description: "For 64-bit Windows computers.",
       artifacts: catalog.value.artifacts.filter((artifact) => artifact.platform === "Windows"),
     },
-  ].filter((group) => group.artifacts.length > 0),
+  ]
+    .filter((group) => group.artifacts.length > 0)
+    .map((group) => ({
+      ...group,
+      recommended: group.platform === detectedPlatform.value,
+    }))
+    .sort((left, right) => Number(right.recommended) - Number(left.recommended)),
 );
 
 function downloadTarget(artifact: PublicArtifact): string {
@@ -44,6 +57,9 @@ function downloadTarget(artifact: PublicArtifact): string {
       <p class="mt-5 text-base leading-7 text-muted sm:text-lg">
         Choose the desktop installer for your computer.
       </p>
+      <p class="mt-2 text-sm leading-6 text-muted">
+        We highlight the matching operating system; no download starts until you choose it.
+      </p>
     </header>
 
     <div
@@ -58,9 +74,18 @@ function downloadTarget(artifact: PublicArtifact): string {
       <article
         v-for="group in platformGroups"
         :key="group.platform"
-        class="rounded-2xl border border-border bg-white/70 p-6 sm:p-8"
+        class="rounded-2xl border bg-white/70 p-6 sm:p-8"
+        :class="group.recommended ? 'border-gold ring-1 ring-gold/30' : 'border-border'"
       >
-        <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{{ group.title }}</p>
+        <p class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">
+          {{ group.title }}
+          <span
+            v-if="group.recommended"
+            class="rounded-full bg-gold/15 px-2 py-1 text-[10px] tracking-normal"
+          >
+            Recommended for this device
+          </span>
+        </p>
         <h2 class="mt-3 font-display text-3xl">BibleStage {{ group.artifacts[0]?.version }}</h2>
         <p class="mt-2 text-sm leading-6 text-muted">
           {{ group.description }}

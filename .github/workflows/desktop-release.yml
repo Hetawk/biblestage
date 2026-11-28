@@ -79,6 +79,9 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Generate SHA-256 checksums
+        run: cd release-assets && sha256sum --binary * > SHA256SUMS.txt
+
       - uses: softprops/action-gh-release@v2
         with:
           name: BibleStage ${{ github.ref_name }}
