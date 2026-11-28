@@ -34,7 +34,7 @@ Installers and SHA-256 checksums are published on the
 ## Learn more
 
 - [Product documentation](https://biblestage.ekddigital.com/docs)
-- [Development and deployment guide](docs/Development%20and%20Deployment.md)
+- [Development and deployment guide](Docs/Development%20and%20Deployment.md)
 - [Project documentation pack](<Docs/BibleStage Project Documentation Pack.md>)
 
 BibleStage is free to use and share under the
