@@ -37,14 +37,11 @@
       <figure class="relative mx-auto w-full max-w-xl lg:ml-auto">
         <div class="absolute -inset-5 rounded-[2rem] bg-[#d2a35a]/10 blur-2xl"></div>
         <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#211e1a] shadow-2xl shadow-black/30">
-          <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+          <div class="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
             <div class="flex items-center gap-2.5">
               <img class="size-7 object-contain" src="/BibleStage-Logo.png" alt="" />
               <span class="text-xs font-semibold tracking-wide text-white/80">BIBLESTAGE</span>
             </div>
-            <span class="rounded-full border border-white/15 px-3 py-1 text-[10px] font-medium tracking-wide text-white/65">
-              MACOS DESKTOP APP
-            </span>
           </div>
           <img
             class="block h-auto w-full"
@@ -55,7 +52,7 @@
           />
         </div>
         <figcaption class="relative mt-4 text-center text-xs text-white/55">
-          BibleStage desktop app · macOS
+          BibleStage desktop app
         </figcaption>
       </figure>
     </div>

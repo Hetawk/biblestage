@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPublicReleaseCatalog, type ProductRelease } from "./releases";
+import { getPublicReleaseCatalog, releases, type ProductRelease } from "./releases";
 
 const readyRelease: ProductRelease = {
   version: "1.0.0",
@@ -18,6 +18,17 @@ const readyRelease: ProductRelease = {
 };
 
 describe("public release catalogue", () => {
+  it("publishes the verified desktop installers", () => {
+    const catalog = getPublicReleaseCatalog(releases);
+
+    expect(catalog.issues).toEqual([]);
+    expect(catalog.artifacts.map((artifact) => artifact.fileName).sort()).toEqual([
+      "BibleStage_0.1.0_aarch64.dmg",
+      "BibleStage_0.1.0_x64-setup.exe",
+      "BibleStage_0.1.0_x64.dmg",
+    ]);
+  });
+
   it("keeps draft releases out of public downloads", () => {
     const catalog = getPublicReleaseCatalog([{ ...readyRelease, status: "draft" }]);
     expect(catalog.artifacts).toEqual([]);

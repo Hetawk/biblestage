@@ -26,7 +26,39 @@ export interface PublicReleaseCatalog {
   issues: string[];
 }
 
-export const releases: ProductRelease[] = [];
+export const releases: ProductRelease[] = [
+  {
+    version: "0.1.0",
+    releasedAt: "2026-11-28T16:21:56Z",
+    status: "published",
+    artifacts: [
+      {
+        platform: "macOS",
+        architecture: "aarch64",
+        fileName: "BibleStage_0.1.0_aarch64.dmg",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.0/BibleStage_0.1.0_aarch64.dmg",
+        sha256: "0113a3aadf73c035512b4db14b7955ee09ab6f50904794fc9133e7f81fa2578d",
+        sizeBytes: 11884971,
+      },
+      {
+        platform: "macOS",
+        architecture: "x86_64",
+        fileName: "BibleStage_0.1.0_x64.dmg",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.0/BibleStage_0.1.0_x64.dmg",
+        sha256: "60e51b9ef193fd22942cc5b4c6603bf8e34122e05d718e0addaa628f28428a4d",
+        sizeBytes: 12423294,
+      },
+      {
+        platform: "Windows",
+        architecture: "x64",
+        fileName: "BibleStage_0.1.0_x64-setup.exe",
+        url: "https://github.com/Hetawk/biblestage/releases/download/v0.1.0/BibleStage_0.1.0_x64-setup.exe",
+        sha256: "a77b953d3e015324ea0c67de46d6ee6c609eb2949242a0626ed5d88873b2295d",
+        sizeBytes: 9428959,
+      },
+    ],
+  },
+];
 
 export function getPublicReleaseCatalog(items: ProductRelease[]): PublicReleaseCatalog {
   const artifacts: PublicArtifact[] = [];
