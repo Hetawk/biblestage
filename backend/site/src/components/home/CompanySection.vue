@@ -17,9 +17,9 @@
         </a>
       </div>
       <div id="about" class="scroll-mt-28">
-        <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-dark">A clear commitment</p>
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-dark">License and availability</p>
         <h2 class="mt-4 max-w-xl font-display text-4xl leading-tight tracking-tight sm:text-5xl">
-          Free to use. Never sold.
+          Free to use. Not for resale.
         </h2>
         <p class="mt-5 max-w-2xl text-base leading-7 text-muted">
           BibleStage is shared under the Free Use and No-Resale License. The software may be used, modified, and shared without charge; it may not be sold or placed behind paid access.

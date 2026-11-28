@@ -4,13 +4,13 @@
       <div>
         <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85">
           <span class="size-1.5 rounded-full bg-[#d2a35a]"></span>
-          In active development · Free to use
+          In development · Free to use
         </p>
         <h1 class="mt-7 max-w-2xl font-display text-5xl leading-[1.04] font-medium tracking-tight sm:text-6xl lg:text-7xl">
-          Scripture, <span class="text-[#e1ba7c]">shared clearly.</span>
+          Prepare and <span class="text-[#e1ba7c]">present Bible passages.</span>
         </h1>
         <p class="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-          BibleStage is a desktop workspace for preparing and presenting Bible passages with clarity, confidence, and room to focus on the message.
+          BibleStage is desktop software for church teams to prepare Bible passages and display them during services, Bible studies, and other gatherings.
         </p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <RouterLink
@@ -24,7 +24,7 @@
             class="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/50 hover:bg-white/5"
             href="#features"
           >
-            Explore BibleStage
+            Explore features
           </a>
         </div>
         <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-white/65">
@@ -56,12 +56,12 @@
             <p class="mt-7 text-xs font-semibold tracking-[0.2em] text-[#e1ba7c]">PSALM 23:1 · KJV</p>
           </div>
           <div class="flex items-center justify-between border-t border-white/10 pt-4 text-[10px] text-white/45">
-            <span>Clear text · Calm design</span>
+            <span>Audience display · KJV</span>
             <span>01 / 01</span>
           </div>
         </div>
         <p class="relative mt-4 text-center text-xs text-white/45">
-          A concept preview of the presentation experience
+          Example of the audience display
         </p>
       </div>
     </div>

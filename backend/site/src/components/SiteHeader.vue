@@ -28,7 +28,7 @@ function closeMenu(): void {
         <img class="size-10 shrink-0 object-contain" src="/BibleStage-Logo.png" alt="" />
         <span class="min-w-0">
           <span class="block font-display text-lg font-semibold leading-tight tracking-tight">BibleStage</span>
-          <span class="hidden text-[11px] leading-tight text-muted sm:block">Scripture, shared clearly</span>
+          <span class="hidden text-[11px] leading-tight text-muted sm:block">Bible presentation software</span>
         </span>
       </RouterLink>
 

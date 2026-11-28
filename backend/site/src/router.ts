@@ -11,7 +11,7 @@ export const siteRoutes: RouteRecordRaw[] = [
     path: "/",
     name: "home",
     component: () => import("./pages/HomePage.vue"),
-    meta: { title: "Scripture, shared clearly" },
+    meta: { title: "Bible presentation software for churches" },
   },
   {
     path: "/downloads",

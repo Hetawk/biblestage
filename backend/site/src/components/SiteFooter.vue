@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
           <span class="font-display text-lg font-semibold">BibleStage</span>
         </RouterLink>
         <p class="mt-4 max-w-sm text-sm leading-6 text-muted">
-          A free Bible presentation workspace in development, built by EKD Digital to help churches share Scripture clearly.
+          BibleStage is free-to-use desktop software for preparing and presenting Bible passages. It is developed by EKD Digital.
         </p>
         <a
           class="mt-4 inline-flex text-sm font-semibold text-gold-dark underline decoration-gold/40 underline-offset-4 hover:decoration-gold"

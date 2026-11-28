@@ -8,9 +8,7 @@ const route = useRoute();
 const pageTitle = computed(() => String(route.meta.title ?? "BibleStage"));
 
 watchEffect(() => {
-  document.title = pageTitle.value === "Scripture, shared clearly"
-    ? "BibleStage — Scripture, shared clearly"
-    : `${pageTitle.value} — BibleStage`;
+  document.title = `${pageTitle.value} | BibleStage`;
 });
 </script>
 
