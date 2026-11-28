@@ -16,6 +16,9 @@ func TestListTranslationsUsesServerKeyAndLanguageFilter(t *testing.T) {
 		if got := r.URL.Query().Get("language_ranges[]"); got != "en" {
 			t.Errorf("language filter = %q, want en", got)
 		}
+		if got := r.URL.Query().Get("page_size"); got != "99" {
+			t.Errorf("page size = %q, want 99", got)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"data":[{"id":3034,"title":"BSB"}]}`))
 	}))

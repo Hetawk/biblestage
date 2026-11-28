@@ -45,7 +45,7 @@ func (c *Client) ListTranslations(ctx context.Context, language string) (json.Ra
 	if language == "" {
 		language = "en"
 	}
-	const pageSize = 100
+	const pageSize = 99
 	all := make([]json.RawMessage, 0)
 
 	for page := 1; page <= 100; page++ {
