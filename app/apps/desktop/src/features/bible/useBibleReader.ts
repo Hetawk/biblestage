@@ -1,8 +1,13 @@
 import DOMPurify from "dompurify";
 import { computed, onMounted, ref, watch } from "vue";
-import { fetchPassage, listTranslations } from "../../services/api/bible";
+import { listTranslations } from "../../services/api/bible";
+import {
+  listOfflineTranslations,
+  loadPassage as loadBiblePassage,
+} from "../../services/bibleLibrary";
 import type { ApiStatus, Passage, Translation } from "../../types/bible";
 import { fitSlideFontSize } from "./slideTypography";
+import { mergeTranslations } from "./translationOptions";
 
 export function useBibleReader() {
   const reference = ref("JHN.3.16");
@@ -50,12 +55,32 @@ export function useBibleReader() {
   });
 
   async function loadTranslations(): Promise<void> {
+    let offlineTranslations: Translation[] = [];
     try {
-      translations.value = await listTranslations();
+      offlineTranslations = await listOfflineTranslations();
+    } catch (error) {
+      errorMessage.value = errorMessageFrom(error, "Could not load installed Bible packages.");
+    }
+
+    if (
+      translationId.value === "bibleapi:kjv"
+      && offlineTranslations.some((translation) => translation.id === "local:kjv")
+    ) {
+      translationId.value = "local:kjv";
+    }
+
+    try {
+      const onlineTranslations = await listTranslations();
+      translations.value = mergeTranslations(onlineTranslations, offlineTranslations);
       apiStatus.value = "ready";
     } catch (error) {
+      translations.value = mergeTranslations([], offlineTranslations);
       apiStatus.value = "offline";
-      errorMessage.value = errorMessageFrom(error, "Could not load translations");
+      if (offlineTranslations.length === 0) {
+        errorMessage.value = errorMessageFrom(error, "Could not load translations");
+      } else {
+        errorMessage.value = "Online translations are unavailable. Installed Bible packages remain available.";
+      }
     }
   }
 
@@ -104,8 +129,8 @@ export function useBibleReader() {
     secondaryPassage.value = null;
     try {
       try {
-        passage.value = await fetchPassage(cleanReference, translationId.value);
-        apiStatus.value = "ready";
+        passage.value = await loadBiblePassage(cleanReference, translationId.value);
+        if (!translationId.value.startsWith("local:")) apiStatus.value = "ready";
       } catch (error) {
         errorMessage.value = errorMessageFrom(error, "Could not load passage");
         if (error instanceof TypeError) apiStatus.value = "offline";
@@ -114,7 +139,7 @@ export function useBibleReader() {
 
       if (secondaryTranslationId.value) {
         try {
-          secondaryPassage.value = await fetchPassage(
+          secondaryPassage.value = await loadBiblePassage(
             cleanReference,
             secondaryTranslationId.value,
           );

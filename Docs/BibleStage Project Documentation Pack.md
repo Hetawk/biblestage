@@ -314,7 +314,7 @@ These are engineering targets to validate by testing, not measured guarantees.
 
 1. **Tauri shell (Rust):** creates windows, detects monitors, registers global hotkeys, tray icon, auto-updater, launches and supervises the sidecar. No business logic.
 2. **Vue UI (webview):** operator workspace plus one lightweight *output* route per output window, all sharing one renderer package.
-3. **Go sidecar:** a compiled binary started by Tauri on a random free localhost port (or a Unix socket / named pipe), protected by a per-launch random token. Owns Bible packages, search index, presentations, themes, history, backups and the sync queue.
+3. **Go sidecar:** a compiled binary started and supervised by Tauri on a random free localhost port, protected by a per-launch random bearer token. Owns Bible packages, search index, presentations, themes, history, backups and the sync queue.
 4. **SQLite:** a single database file in the OS app-data directory, opened in WAL mode by the sidecar only.
 5. **API origin:** production desktop/web clients use `https://biblestage.ekddigital.com/api/v1`; local development may override `VITE_API_BASE_URL`.
 
@@ -353,6 +353,8 @@ These are engineering targets to validate by testing, not measured guarantees.
 ### 3.5 Sidecar versus cloud binaries
 
 One Go codebase builds two binaries: `cmd/sidecar` (SQLite, local-only routes, package manager) and `cmd/api` (PostgreSQL, auth, sync, catalogue). The API runs locally on `127.0.0.1:8787` or on Vercel's assigned `PORT`; it reads credentials only from environment variables. The binaries share domain packages through small repository interfaces, with a SQLite and a PostgreSQL implementation each. Sidecars are cross-compiled for windows/amd64, darwin/amd64, darwin/arm64, linux/amd64 and linux/arm64, using pure-Go SQLite (`modernc.org/sqlite`) to avoid CGO and make cross-compilation simple.
+
+The desktop build runs `npm run sidecar:build` to compile the native Go binary into Tauri's resource bundle. At startup, Tauri creates a per-launch token, passes it and the OS configuration directory to the sidecar, reads the sidecar's ephemeral loopback address, and exposes typed IPC commands to Vue. The sidecar is the only process that opens the local registry database.
 
 ---
 
@@ -434,6 +436,8 @@ backend/
 │   │   ├── reference/  # reference parser, USFM and book aliases
 │   │   ├── search/     # FTS5 queries
 │   │   └── packages/   # download, verify, install, update, remove
+│   ├── biblelibrary/   # current local package catalogue, USFM import and reader
+│   ├── sidecar/        # current token-protected local HTTP API
 │   ├── presentations/
 │   ├── songs/
 │   ├── themes/
@@ -474,7 +478,7 @@ type BibleProvider interface {
 }
 ```
 
-Unsupported operations return `ErrNotSupported`. A **Resolver** picks the provider for an internal translation ID in this order: installed local package, then licensed online provider, then public-domain fallback (only for translations that fallback actually carries). `bibleapi:kjv` maps to the KJV public-domain provider and is the default; it is currently online-only until a verified local KJV package is added. The resolver never silently substitutes a different translation.
+Unsupported operations return `ErrNotSupported`. A **Resolver** picks the provider for an internal translation ID in this order: installed local package, then licensed online provider, then public-domain fallback (only for translations that fallback actually carries). `bibleapi:kjv` maps to the KJV public-domain provider and is the default; a separately rights-cleared KJV package can also be installed. The resolver never silently substitutes a different translation.
 
 ### 5.4 Sidecar responsibilities
 
@@ -483,6 +487,8 @@ Unsupported operations return `ErrNotSupported`. A **Resolver** picks the provid
 - Run migrations, autosave and rolling backups (every 15 minutes while open, keep 20, plus one before every migration and update).
 - Maintain the sync queue and flush it when the cloud is reachable.
 - Emit a heartbeat so Tauri can restart it if it dies; output windows keep showing the last state during a restart.
+
+**Implemented local Bible scope:** the Go sidecar currently exposes an authenticated package catalogue, installs the eBible.org WEBP and KJV USFM editions, validates the canonical 66-book set, writes SQLite/FTS5 packages and serves installed translations, chapter verse indexes, and local passage text. KJV installation requires territorial confirmation. Other sidecar responsibilities above remain planned.
 
 ### 5.5 Cloud API responsibilities
 
@@ -551,11 +557,12 @@ A single typed module wraps the few native commands (`listDisplays`, `openOutput
 | --- | --- | --- | --- | --- |
 | YouVersion Platform API | Primary online source for translations, books, passages, Verse of the Day | `X-YVP-App-Key` header, server-side only | Only where the publisher licence for our app allows storage | Numeric IDs; BSB is `3034`; unlicensed IDs return forbidden; no text search endpoint on the standard key |
 | Local packages (`.biblepkg`) | Primary source during live use | None | Yes | Built from licensed or public-domain sources |
-| bible-api.com | Supplemental KJV lookup (`bibleapi:kjv`) | None | Current app lookup is online-only; use a separately rights-verified local package for offline use | Service lists KJV as "Public Domain"; no published rate limit or uptime guarantee found; avoid bulk requests |
+| bible-api.com | Supplemental KJV lookup (`bibleapi:kjv`) | None | Online passages only; the separately sourced eBible.org KJV edition can be installed offline | Service lists KJV as "Public Domain"; no published rate limit or uptime guarantee found; avoid bulk requests |
+| eBible.org | Current source for offline WEBP and KJV USFM editions | HTTPS download | Yes, for the editions and territories allowed by their terms | Installer checks redirect host, archive bounds, UTF-8, canonical book set and SHA-256; KJV use has a territorial caveat |
 | Crossway ESV API | Supplemental ESV passages | `Authorization: Token <key>` | **No** unless Crossway agrees separately | Their terms restrict storage and caching; check current limits |
 | Future licensed distributors | NIV, NLT, NKJV, NASB, CSB and others | Per agreement | Per agreement | Entitlement-gated downloads |
 
-You asked for the most flexible design so that any popular translation can be downloaded and used locally. The architecture supports that fully. What decides whether a given translation can be offered is the licence, so the catalogue marks each entry with a status and the package system refuses to distribute anything without an entitlement.
+You asked for the most flexible design so that any popular translation can be downloaded and used locally. The architecture supports that fully. What decides whether a given translation can be offered is the licence, so the catalogue marks each entry with a status; copyrighted editions require the appropriate publisher entitlement, while public-domain packages are limited to verified allow-listed sources.
 
 ### 7.2 Internal translation IDs
 
@@ -565,14 +572,16 @@ Every translation has an internal ID, for example `bibleapi:kjv`, `web`, `bsb`, 
 
 | Status | Meaning | UI behaviour |
 | --- | --- | --- |
-| Installed | A valid local package exists | Usable offline; can update or remove |
+| Installed | A valid local package exists | Usable offline; package update and removal actions are still being built |
 | Available | Licence allows download | Download button with size and licence summary |
 | Online only | Provider API grants access but storage is not permitted | Usable with internet; badge warns it is not available offline |
 | Licence required | No access for this app yet | Shows how to request access; no download path |
 
 ### 7.4 Package format
 
-A package is a zip containing `translation.biblepkg` (SQLite, see document 04) and `manifest.json`:
+A local `.biblepkg` is currently a SQLite database containing `meta`, `books`, `verses`, and `verses_fts` tables. The installer downloads an eBible.org USFM ZIP over HTTPS, parses it locally and records the source archive's SHA-256 in the package metadata and local registry. It validates archive-size limits and all 66 canonical books before writing the package. This initial format does not yet include a signed manifest or Ed25519 verification; those remain release-hardening work.
+
+The planned signed distribution envelope is:
 
 ```json
 {
@@ -596,13 +605,15 @@ A package is a zip containing `translation.biblepkg` (SQLite, see document 04) a
 
 ### 7.5 Package lifecycle
 
-1. **Discover:** sidecar fetches the catalogue (cached; works from the last copy offline).
+1. **Discover:** the sidecar lists its bundled allow-listed package catalogue; installed packages remain visible offline.
 2. **Authorise:** for non-public packages, the cloud API checks the entitlement and issues a short-lived signed URL.
-3. **Download:** resumable, with progress events, to a temp file.
-4. **Verify:** SHA-256 matches; Ed25519 signature on the manifest verifies against a public key embedded in the app; schema version supported; basic content checks (66 books, no empty chapters).
-5. **Install:** atomically move into the bibles directory, register in `translations`, build or verify the FTS index.
-6. **Update:** compare versions; install side by side, switch, then delete the old file.
-7. **Remove:** delete the file and index; presentations that reference it show a clear "translation not installed" placeholder rather than failing.
+3. **Download:** the current installer downloads over HTTPS into memory with a fixed maximum archive size; resumable downloads and progress events are not yet implemented.
+4. **Verify:** the current installer validates the eBible.org redirect host, archive/file bounds, UTF-8, SHA-256, canonical 66-book set and non-empty chapters. Signed manifests, signature verification and explicit schema-version migrations remain planned.
+5. **Install:** the current installer writes a temporary local SQLite package, builds the FTS5 index, atomically moves the file into `bibles/`, and registers its licence and checksum in SQLite.
+6. **Update (planned):** compare versions; install side by side, switch, then delete the old file.
+7. **Remove (planned):** delete the file and index; presentations that reference it show a clear "translation not installed" placeholder rather than failing.
+
+The current package UI supports installation and installed-state display. Download progress, pause/resume, updates, removal and user-file import remain future work.
 
 ### 7.6 Importing packages from files
 
@@ -619,6 +630,8 @@ A table and an admin screen listing, per translation: copyright holder, licence 
 ### 7.9 Reference parsing
 
 A shared parser handles book aliases in multiple languages, roman numerals (`I Cor`, `1 Cor`, `1Co`), ranges (`John 3:16-18`), multiple ranges (`Rom 8:1-4, 28`), whole chapters, and cross-chapter ranges. It outputs canonical USFM references (for example `JHN.3.16-18`). Parsing is tested against a corpus of at least 2,000 real-world abbreviations.
+
+The current offline reader accepts canonical USFM book codes with a chapter, optional single verse/range, or whole chapter. The multilingual alias, multiple-range and cross-chapter parser and its large corpus remain planned.
 
 ### 7.10 Caching rules for online providers
 
@@ -905,9 +918,22 @@ Built-in output themes use the brand palette: Classic Dark (cream on brown, gold
 
 ## 10. API Reference (draft)
 
-All routes are versioned under `/api/v1`, return JSON, and use the error envelope `{ "error": { "code": "string", "message": "string", "details": {} } }`. The OpenAPI file in `backend/api/openapi.yaml` is the contract.
+Cloud routes are versioned under `/api/v1`; the local sidecar uses `/v1`. Both return JSON. The cloud OpenAPI file in `backend/api/openapi.yaml` is the public API contract.
 
-### 10.1 Sidecar (local, token-protected)
+### 10.1 Sidecar (local, per-launch bearer token)
+
+The Go sidecar binds to `127.0.0.1` on an ephemeral port. Tauri launches it with a random per-run token; every request, including health checks, includes `Authorization: Bearer <token>`. These endpoints are local IPC and are not part of the production cloud API.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /v1/healthz` | Sidecar startup probe |
+| `GET /v1/bible/packages` | List locally available package definitions and installation status |
+| `POST /v1/bible/packages/{id}/install` | Install a package; body may include `userConfirmedTerritorialRights` |
+| `GET /v1/bible/installed` | List installed local translations |
+| `GET /v1/bible/{translationID}/chapters/{bookCode}/{chapter}/verses` | Return verse numbers from an installed package |
+| `GET /v1/bible/{translationID}/passages/{USFM}` | Read an installed passage without network access |
+
+The following sidecar endpoints are planned and are not yet implemented:
 
 | Method and path | Purpose |
 | --- | --- |
@@ -938,6 +964,7 @@ All routes are versioned under `/api/v1`, return JSON, and use the error envelop
 | `GET /devices`, `POST /devices`, `DELETE /devices/{id}` | Device registry |
 | `GET /bible/catalogue` | Translation catalogue with status per account |
 | `GET /api/v1/bible/translations?language=en` | YouVersion translations plus supplemental public-domain KJV |
+| `GET /api/v1/bible/chapters/{book}/{chapter}/verses?translationId=` | Chapter-specific verse index for online translations |
 | `GET /api/v1/bible/passages/{reference}?translationId=` | Passage via provider; omitted translation ID defaults to `bibleapi:kjv`; credentials stay server-side |
 | `GET /bible/packages` | Downloadable packages the account is entitled to |
 | `POST /bible/packages/{id}/download-url` | Short-lived signed URL |
@@ -1032,7 +1059,7 @@ Project-owned source and documentation are covered by the repository's custom `L
 
 | Layer | Tooling | Focus |
 | --- | --- | --- |
-| Go unit | `testing`, testify | Reference parser, provider routing and KJV USFM mapping, package verification, sync merge |
+| Go unit | `testing` | Provider routing, KJV mapping, USFM parsing, package SQLite/FTS5, local chapter/passage reads, sidecar token and route contracts |
 | Go integration | SQLite, PostgreSQL via testcontainers | Migrations, repositories, API |
 | Contract | OpenAPI validation | Clients and server stay in sync |
 | Frontend unit | Vitest | Stores, adaptive slide typography and renderer layout maths |
@@ -1059,6 +1086,8 @@ Development (local), staging (Vercel preview with staging database/key), product
 ### 12.4 Roadmap and build order (agent-friendly)
 
 Each step produces something runnable and is small enough for one agent session. Reference requirement IDs in every task.
+
+**Current Bible-library baseline:** the Go sidecar package catalogue, WEBP/KJV USFM import, local SQLite/FTS5 storage, chapter verse indexes, and offline passage reads are implemented and covered by Go tests. The desktop build compiles and bundles the sidecar. Progress reporting/resume, signed manifests, package updates/removal/import, broader licensed catalogue integration, and production deployment of the online chapter-index API remain outstanding.
 
 | Phase | Deliverable | Key requirements |
 | --- | --- | --- |

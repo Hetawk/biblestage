@@ -10,6 +10,24 @@ export interface Translation {
   language_tag?: string;
 }
 
+export interface BiblePackageSummary {
+  id: string;
+  name: string;
+  abbreviation: string;
+  version: string;
+  licenseName: string;
+  licenseSummary: string;
+  sourceUrl: string;
+  licenseUrl: string;
+  territorialNotice: string | null;
+  installed: boolean;
+  packageSizeBytes: number | null;
+  estimatedDownloadSizeBytes: number;
+  checksum: string | null;
+  statusMessage: string | null;
+  requiresTerritorialConfirmation: boolean;
+}
+
 export interface Passage {
   reference?: string;
   content?: string;

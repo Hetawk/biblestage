@@ -29,12 +29,17 @@ The Go backend requires Go 1.27.4 or newer.
 The Go API reads `DATABASE_URL`, `YOUVERSION_API_KEY`, and optionally
 `YOUVERSION_API_URL`, `BIBLE_PUBLIC_DOMAIN_API_URL`, `API_ADDR` and Vercel's
 `PORT` from the process environment. `BIBLE_PUBLIC_DOMAIN_API_URL` defaults to
-`https://bible-api.com`; the KJV default currently requires network access and
-is not yet bundled as an offline package. The current reader cannot browse
-installed Bible text offline; local package installation and book/chapter/verse
-browsing remain planned. Presentation backgrounds are bundled locally and do
-not load from an image API. For local development the API also loads
-`bible/.env` without printing its values.
+`https://bible-api.com`; the KJV default requires network access unless a KJV
+package is installed. WEBP and KJV packages can be downloaded from eBible.org
+by the desktop app; KJV installation requires the user to confirm the edition
+is lawful in their territory. Installed packages are stored as local SQLite
+`.biblepkg` files and remain readable offline. Passage lookup and
+chapter-specific verse selection use installed packages without contacting the
+cloud API. Online chapter indexes use
+`/api/v1/bible/chapters/{book}/{chapter}/verses`; deploy the backend change
+before relying on that endpoint in production. Presentation backgrounds are
+bundled locally and do not load from an image API. For local development the
+API also loads `bible/.env` without printing its values.
 
 Start the API:
 
@@ -60,7 +65,12 @@ npm install
 npm run dev
 ```
 
-Run the desktop shell with `npm run tauri dev` after starting the API.
+Run the desktop shell with `npm run tauri dev`. Start the API as well when
+testing online translations; installed packages do not depend on it.
+Tauri dev/build commands automatically compile and bundle the Go sidecar. The
+sidecar owns local SQLite package installation and offline reading; installed
+Bible content does not require the cloud API. To build the sidecar separately,
+run `npm run sidecar:build` from `app/apps/desktop`.
 
 The API listens on `127.0.0.1:8787` by default. It exposes a health endpoint,
 translation listing, and passage lookup endpoints under `/api/v1`. The desktop
@@ -93,9 +103,11 @@ API, with TLS and firewall rules appropriate to your Vercel egress setup. This
 repository does not deploy to Vercel automatically or configure the
 database/domain for you.
 
-The local SQLite database is intended for the bundled desktop sidecar and is
-separate from the cloud PostgreSQL database. The current backend work adds its
-database foundation and migrations; presentation and library repositories are
+The local SQLite database is owned by the bundled desktop sidecar and is
+separate from the cloud PostgreSQL database. The sidecar stores its registry at
+`BibleStage/biblestage.sqlite` under the operating-system configuration
+directory, with installed `.biblepkg` databases under `BibleStage/bibles/`.
+Presentation and library repositories beyond the Bible package workflow are
 being built in later steps.
 
 ## Project conventions

@@ -65,6 +65,26 @@ func TestGetPassageConvertsUSFMAndNormalizesText(t *testing.T) {
 	}
 }
 
+func TestListChapterVersesReturnsOnlyVerseNumbers(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.URL.Path, "/data/kjv/JHN/3"; got != want {
+			t.Errorf("path = %q, want %q", got, want)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"verses":[{"verse":1,"text":"not returned"},{"verse":2},{"verse":3}]}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL, server.Client())
+	got, err := client.ListChapterVerses(context.Background(), KJVTranslationID, "JHN", 3)
+	if err != nil {
+		t.Fatalf("ListChapterVerses() error = %v", err)
+	}
+	if len(got) != 3 || got[0] != 1 || got[2] != 3 {
+		t.Fatalf("verses = %v, want [1 2 3]", got)
+	}
+}
+
 func TestUSFMToHumanReferenceRejectsUnknownBook(t *testing.T) {
 	if _, err := usfmToHumanReference("XYZ.1.1"); err == nil {
 		t.Fatal("usfmToHumanReference() accepted unknown book code")

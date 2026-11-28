@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import AppHeader from "./components/AppHeader.vue";
 import AppSidebar from "./components/AppSidebar.vue";
 import AboutView from "./features/about/AboutView.vue";
+import BibleLibraryView from "./features/bible-library/BibleLibraryView.vue";
 import BibleWorkspace from "./features/bible/BibleWorkspace.vue";
 import type { ApiStatus } from "./types/bible";
 
@@ -96,6 +97,7 @@ onBeforeUnmount(() => {
           v-if="currentSection === 'Bible'"
           @status-change="apiStatus = $event"
         />
+        <BibleLibraryView v-else-if="currentSection === 'Bible Library'" />
         <AboutView v-else-if="currentSection === 'About'" />
         <section
           v-else

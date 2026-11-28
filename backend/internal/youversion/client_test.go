@@ -48,6 +48,33 @@ func TestGetPassageSurfacesForbiddenWithoutResponseBody(t *testing.T) {
 	}
 }
 
+func TestListChapterVersesUsesProviderChapterIndexAndPagination(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got, want := r.URL.Path, "/v1/bibles/3034/books/JHN/chapters/3/verses"; got != want {
+			t.Errorf("path = %q, want %q", got, want)
+		}
+		if got := r.Header.Get("X-YVP-App-Key"); got != "test-key" {
+			t.Errorf("app-key header = %q, want test key", got)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("page_token") == "next" {
+			_, _ = w.Write([]byte(`{"data":[{"id":"3"}]}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"data":[{"id":"1"},{"id":2}],"next_page_token":"next"}`))
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL+"/v1", "test-key", server.Client())
+	got, err := client.ListChapterVerses(context.Background(), "3034", "JHN", 3)
+	if err != nil {
+		t.Fatalf("ListChapterVerses() error = %v", err)
+	}
+	if len(got) != 3 || got[0] != 1 || got[1] != 2 || got[2] != 3 {
+		t.Fatalf("verses = %v, want [1 2 3]", got)
+	}
+}
+
 func TestRequestsFailExplicitlyWithoutKey(t *testing.T) {
 	client := NewClient("https://example.test/v1", "", nil)
 	_, err := client.ListTranslations(context.Background(), "en")

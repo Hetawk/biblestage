@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -118,6 +120,67 @@ func (c *Client) GetPassage(ctx context.Context, translationID, reference string
 		result.Reference = reference
 	}
 	return json.Marshal(result)
+}
+
+func (c *Client) ListChapterVerses(ctx context.Context, translationID, book string, chapter int) ([]int, error) {
+	if translationID != KJVTranslationID {
+		return nil, fmt.Errorf("unsupported public-domain translation %q", translationID)
+	}
+	book = strings.ToUpper(strings.TrimSpace(book))
+	if _, ok := usfmBookNames[book]; !ok || !referenceRE.MatchString(book+"."+strconv.Itoa(chapter)) {
+		return nil, errors.New("invalid public-domain chapter reference")
+	}
+
+	requestURL, err := url.Parse(c.baseURL)
+	if err != nil {
+		return nil, fmt.Errorf("invalid public-domain provider URL: %w", err)
+	}
+	requestURL.Path = strings.TrimRight(requestURL.Path, "/") +
+		"/data/kjv/" + url.PathEscape(book) + "/" + strconv.Itoa(chapter)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, requestURL.String(), nil)
+	if err != nil {
+		return nil, fmt.Errorf("create public-domain chapter index request: %w", err)
+	}
+	request.Header.Set("Accept", "application/json")
+
+	response, err := c.httpClient.Do(request)
+	if err != nil {
+		return nil, fmt.Errorf("request public-domain chapter index: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode == http.StatusNotFound {
+		return nil, ErrNotFound
+	}
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return nil, fmt.Errorf("public-domain provider returned status %d", response.StatusCode)
+	}
+
+	var data struct {
+		Verses []struct {
+			Verse int `json:"verse"`
+		} `json:"verses"`
+	}
+	if err := json.NewDecoder(io.LimitReader(response.Body, 2<<20)).Decode(&data); err != nil {
+		return nil, fmt.Errorf("decode public-domain chapter index: %w", err)
+	}
+	if len(data.Verses) == 0 {
+		return nil, ErrNotFound
+	}
+
+	seen := make(map[int]struct{}, len(data.Verses))
+	verses := make([]int, 0, len(data.Verses))
+	for _, verse := range data.Verses {
+		if verse.Verse < 1 {
+			return nil, errors.New("public-domain provider returned an invalid verse index")
+		}
+		if _, exists := seen[verse.Verse]; exists {
+			continue
+		}
+		seen[verse.Verse] = struct{}{}
+		verses = append(verses, verse.Verse)
+	}
+	sort.Ints(verses)
+	return verses, nil
 }
 
 func isEnglish(language string) bool {

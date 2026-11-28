@@ -83,6 +83,76 @@ func (c *Client) GetPassage(ctx context.Context, translationID, reference string
 	return json.RawMessage(body), nil
 }
 
+func (c *Client) ListChapterVerses(ctx context.Context, translationID, book string, chapter int) ([]int, error) {
+	if _, err := strconv.Atoi(translationID); err != nil || translationID == "" {
+		return nil, errors.New("YouVersion translation ID must be numeric")
+	}
+	book = strings.ToUpper(strings.TrimSpace(book))
+	if len(book) != 3 || chapter < 1 {
+		return nil, errors.New("invalid YouVersion chapter reference")
+	}
+
+	path := "/bibles/" + url.PathEscape(translationID) +
+		"/books/" + url.PathEscape(book) +
+		"/chapters/" + strconv.Itoa(chapter) + "/verses"
+	verses := make([]int, 0)
+	pageToken := ""
+	for page := 0; page < 100; page++ {
+		query := url.Values{}
+		query.Set("page_size", "99")
+		if pageToken != "" {
+			query.Set("page_token", pageToken)
+		}
+		body, err := c.get(ctx, path, query)
+		if err != nil {
+			return nil, err
+		}
+
+		var result struct {
+			Data []struct {
+				ID json.RawMessage `json:"id"`
+			} `json:"data"`
+			NextPageToken string `json:"next_page_token"`
+		}
+		if err := json.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("decode YouVersion chapter index: %w", err)
+		}
+		for _, item := range result.Data {
+			verse, err := parseVerseID(item.ID)
+			if err != nil {
+				return nil, err
+			}
+			verses = append(verses, verse)
+		}
+		if result.NextPageToken == "" {
+			if len(verses) == 0 {
+				return nil, ErrNotFound
+			}
+			return verses, nil
+		}
+		if result.NextPageToken == pageToken {
+			return nil, errors.New("YouVersion repeated a chapter-index page token")
+		}
+		pageToken = result.NextPageToken
+	}
+	return nil, errors.New("YouVersion chapter index exceeded the supported page limit")
+}
+
+func parseVerseID(rawID json.RawMessage) (int, error) {
+	var verse int
+	if err := json.Unmarshal(rawID, &verse); err == nil && verse > 0 {
+		return verse, nil
+	}
+	var value string
+	if err := json.Unmarshal(rawID, &value); err == nil {
+		verse, err := strconv.Atoi(value)
+		if err == nil && verse > 0 {
+			return verse, nil
+		}
+	}
+	return 0, errors.New("YouVersion returned an invalid verse index")
+}
+
 func (c *Client) get(ctx context.Context, path string, query url.Values) ([]byte, error) {
 	if c.apiKey == "" {
 		return nil, ErrNotConfigured

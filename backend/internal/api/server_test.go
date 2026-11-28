@@ -23,6 +23,7 @@ func (d testDatabase) Ping(context.Context) error {
 type testBibleProvider struct {
 	translations json.RawMessage
 	passage      json.RawMessage
+	verses       []int
 	err          error
 }
 
@@ -32,6 +33,10 @@ func (p testBibleProvider) ListTranslations(context.Context, string) (json.RawMe
 
 func (p testBibleProvider) GetPassage(context.Context, string, string) (json.RawMessage, error) {
 	return p.passage, p.err
+}
+
+func (p testBibleProvider) ListChapterVerses(context.Context, string, string, int) ([]int, error) {
+	return p.verses, p.err
 }
 
 type passageTrackingProvider struct {
@@ -107,6 +112,38 @@ func TestPassageDefaultsToKJVAndAcceptsItsProviderID(t *testing.T) {
 	))
 	if response.Code != http.StatusBadRequest {
 		t.Fatalf("unsupported translation status = %d, want %d", response.Code, http.StatusBadRequest)
+	}
+}
+
+func TestChapterVersesReturnsChapterSpecificOptions(t *testing.T) {
+	handler := New(testDatabase{}, testBibleProvider{verses: []int{1, 2, 3, 4}})
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(
+		http.MethodGet,
+		"/api/v1/bible/chapters/JHN/3/verses?translationId=bibleapi%3Akjv",
+		nil,
+	))
+
+	if response.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+	}
+	if got, want := response.Body.String(), "{\"verses\":[1,2,3,4]}\n"; got != want {
+		t.Fatalf("body = %q, want %q", got, want)
+	}
+}
+
+func TestChapterVersesRejectsInvalidInputs(t *testing.T) {
+	handler := New(testDatabase{}, testBibleProvider{})
+	for _, path := range []string{
+		"/api/v1/bible/chapters/SECRET/3/verses",
+		"/api/v1/bible/chapters/JHN/0/verses",
+		"/api/v1/bible/chapters/JHN/3/verses?translationId=unexpected",
+	} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+		if response.Code != http.StatusBadRequest {
+			t.Errorf("GET %s status = %d, want %d", path, response.Code, http.StatusBadRequest)
+		}
 	}
 }
 

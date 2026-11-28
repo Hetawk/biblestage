@@ -12,6 +12,7 @@ import (
 type testSource struct {
 	translations json.RawMessage
 	passage      json.RawMessage
+	verses       []int
 	err          error
 }
 
@@ -21,6 +22,10 @@ func (s testSource) ListTranslations(context.Context, string) (json.RawMessage, 
 
 func (s testSource) GetPassage(context.Context, string, string) (json.RawMessage, error) {
 	return s.passage, s.err
+}
+
+func (s testSource) ListChapterVerses(context.Context, string, string, int) ([]int, error) {
+	return s.verses, s.err
 }
 
 func TestListTranslationsPutsKJVFirst(t *testing.T) {
@@ -85,5 +90,28 @@ func TestGetPassageRoutesKJVToPublicDomainSource(t *testing.T) {
 	}
 	if string(got) != string(publicDomain.passage) {
 		t.Fatalf("passage = %s", got)
+	}
+}
+
+func TestListChapterVersesRoutesKJVToPublicDomainSource(t *testing.T) {
+	provider := NewProvider(
+		testSource{verses: []int{1, 2}},
+		testSource{verses: []int{1, 2, 3}},
+	)
+
+	got, err := provider.ListChapterVerses(context.Background(), publicdomain.KJVTranslationID, "JHN", 3)
+	if err != nil {
+		t.Fatalf("ListChapterVerses() error = %v", err)
+	}
+	if len(got) != 3 || got[2] != 3 {
+		t.Fatalf("verses = %v, want [1 2 3]", got)
+	}
+
+	got, err = provider.ListChapterVerses(context.Background(), "3034", "JHN", 3)
+	if err != nil {
+		t.Fatalf("ListChapterVerses(YouVersion) error = %v", err)
+	}
+	if len(got) != 2 || got[1] != 2 {
+		t.Fatalf("YouVersion verses = %v, want [1 2]", got)
 	}
 }

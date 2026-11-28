@@ -12,6 +12,7 @@
 **/dist/
 **/target/
 **/bin/
+/app/apps/desktop/src-tauri/resources/sidecar/
 **/coverage/
 **/.vite/
 **/.turbo/

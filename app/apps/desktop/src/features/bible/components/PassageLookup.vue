@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { bibleBooks } from "../bibleBooks";
 import { formatVerseReference, parseVerseReference } from "../passageSelection";
+import { getChapterVerseNumbers } from "../../../services/bibleLibrary";
 import type { Translation } from "../../../types/bible";
 
 const reference = defineModel<string>("reference", { required: true });
@@ -30,7 +31,14 @@ const selectedBook = computed(
 const chapterOptions = computed(() =>
   Array.from({ length: selectedBook.value.chapters }, (_, index) => index + 1),
 );
-const verseOptions = Array.from({ length: 176 }, (_, index) => index + 1);
+const verseOptions = ref<number[]>([]);
+const chapterIndexLoading = ref(false);
+const chapterIndexError = ref("");
+const loadedChapterIndexKey = ref("");
+let chapterIndexRequest = 0;
+const currentChapterIndexKey = computed(
+  () => `${translationId.value}:${selectedBookCode.value}:${selectedChapter.value}`,
+);
 const languages = [
   { code: "fr", label: "French" },
   { code: "es", label: "Spanish" },
@@ -60,10 +68,53 @@ watch(selectedBookCode, () => {
   }
 });
 
-watch([selectedBookCode, selectedChapter, selectedVerse], () => {
+watch(
+  [translationId, selectedBookCode, selectedChapter],
+  async ([translation, bookCode, chapterValue]) => {
+    const requestId = ++chapterIndexRequest;
+    const indexKey = `${translation}:${bookCode}:${chapterValue}`;
+    verseOptions.value = [];
+    loadedChapterIndexKey.value = "";
+    chapterIndexError.value = "";
+    chapterIndexLoading.value = true;
+    try {
+      const verses = await getChapterVerseNumbers(translation, bookCode, Number(chapterValue));
+      if (requestId !== chapterIndexRequest) return;
+      if (
+        verses.length === 0
+        || verses.some((verse, index) =>
+          !Number.isInteger(verse) || verse < 1 || (index > 0 && verse <= verses[index - 1]),
+        )
+      ) {
+        throw new Error("The Bible provider returned an invalid chapter index.");
+      }
+      verseOptions.value = verses;
+      loadedChapterIndexKey.value = indexKey;
+      if (!verses.includes(Number(selectedVerse.value))) {
+        selectedVerse.value = String(verses[0]);
+      }
+    } catch (error) {
+      if (requestId !== chapterIndexRequest) return;
+      chapterIndexError.value = error instanceof Error
+        ? error.message
+        : "Could not load verse numbers for this chapter.";
+    } finally {
+      if (requestId === chapterIndexRequest) {
+        chapterIndexLoading.value = false;
+      }
+    }
+  },
+  { immediate: true },
+);
+
+watch([selectedBookCode, selectedChapter, selectedVerse, loadedChapterIndexKey], () => {
   const chapter = Number(selectedChapter.value);
   const verse = Number(selectedVerse.value);
-  if (chapter > selectedBook.value.chapters || verse < 1 || verse > verseOptions.length) return;
+  if (
+    loadedChapterIndexKey.value !== currentChapterIndexKey.value
+    || chapter > selectedBook.value.chapters
+    || !verseOptions.value.includes(verse)
+  ) return;
 
   reference.value = formatVerseReference({
     bookCode: selectedBookCode.value,
@@ -115,6 +166,7 @@ watch([selectedBookCode, selectedChapter, selectedVerse], () => {
             id="verse"
             v-model="selectedVerse"
             class="h-9 min-w-0 rounded-md border border-[#625642] bg-ink px-2 text-xs text-subtle outline-none focus:border-gold-light focus:ring-2 focus:ring-gold-light/15"
+            :disabled="chapterIndexLoading || verseOptions.length === 0"
           >
             <option v-for="verse in verseOptions" :key="verse" :value="String(verse)">
               {{ verse }}
@@ -122,6 +174,12 @@ watch([selectedBookCode, selectedChapter, selectedVerse], () => {
           </select>
         </label>
       </fieldset>
+      <p v-if="chapterIndexLoading" class="mb-3 text-[10px] text-muted" role="status">
+        Loading verse numbers for this chapter…
+      </p>
+      <p v-else-if="chapterIndexError" class="mb-3 text-[10px] leading-4 text-danger" role="status">
+        {{ chapterIndexError }} You can still enter a USFM reference below.
+      </p>
 
       <label class="mb-2 block text-[11px] font-semibold text-subtle" for="reference">
         Or enter a reference

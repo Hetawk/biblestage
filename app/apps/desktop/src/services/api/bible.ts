@@ -13,3 +13,18 @@ export async function fetchPassage(reference: string, translationId: string): Pr
     `/bible/passages/${encodeURIComponent(reference)}?${query}`,
   );
 }
+
+export async function listChapterVerses(
+  bookCode: string,
+  chapter: number,
+  translationId: string,
+): Promise<number[]> {
+  const query = new URLSearchParams({ translationId });
+  const response = await getJson<{ verses: number[] }>(
+    `/bible/chapters/${encodeURIComponent(bookCode)}/${chapter}/verses?${query}`,
+  );
+  if (!Array.isArray(response.verses) || response.verses.some((verse) => !Number.isInteger(verse) || verse < 1)) {
+    throw new Error("The Bible provider returned an invalid chapter index.");
+  }
+  return response.verses;
+}

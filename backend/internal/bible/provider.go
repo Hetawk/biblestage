@@ -14,6 +14,7 @@ import (
 type Source interface {
 	ListTranslations(context.Context, string) (json.RawMessage, error)
 	GetPassage(context.Context, string, string) (json.RawMessage, error)
+	ListChapterVerses(context.Context, string, string, int) ([]int, error)
 }
 
 type Provider struct {
@@ -66,6 +67,13 @@ func (p *Provider) GetPassage(ctx context.Context, translationID, reference stri
 		return p.publicDomain.GetPassage(ctx, translationID, reference)
 	}
 	return p.youVersion.GetPassage(ctx, translationID, reference)
+}
+
+func (p *Provider) ListChapterVerses(ctx context.Context, translationID, book string, chapter int) ([]int, error) {
+	if translationID == publicdomain.KJVTranslationID {
+		return p.publicDomain.ListChapterVerses(ctx, translationID, book, chapter)
+	}
+	return p.youVersion.ListChapterVerses(ctx, translationID, book, chapter)
 }
 
 func isEnglish(language string) bool {

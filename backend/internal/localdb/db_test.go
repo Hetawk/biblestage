@@ -2,6 +2,7 @@ package localdb
 
 import (
 	"context"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -84,6 +85,62 @@ func TestOpenIsIdempotent(t *testing.T) {
 	}
 	if migrationCount != 1 {
 		t.Fatalf("migration count = %d, want 1", migrationCount)
+	}
+}
+
+func TestOpenCompletesTablesCreatedByDesktopLibrary(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "biblestage.sqlite")
+	preexisting, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatalf("create desktop library database: %v", err)
+	}
+	_, err = preexisting.Exec(`
+		CREATE TABLE licenses (
+			id TEXT PRIMARY KEY NOT NULL,
+			name TEXT NOT NULL,
+			holder TEXT NOT NULL DEFAULT '',
+			offline_allowed INTEGER NOT NULL DEFAULT 0,
+			redistribution_allowed INTEGER NOT NULL DEFAULT 0,
+			attribution_text TEXT NOT NULL DEFAULT '',
+			source_url TEXT NOT NULL DEFAULT '',
+			notes TEXT NOT NULL DEFAULT ''
+		);
+		CREATE TABLE translations (
+			id TEXT PRIMARY KEY NOT NULL,
+			name TEXT NOT NULL,
+			abbreviation TEXT NOT NULL DEFAULT '',
+			language TEXT NOT NULL,
+			provider TEXT NOT NULL,
+			provider_ref TEXT NOT NULL DEFAULT '',
+			install_status TEXT NOT NULL DEFAULT 'catalogue',
+			package_path TEXT,
+			package_version TEXT,
+			checksum TEXT,
+			license_id TEXT REFERENCES licenses(id)
+		);
+	`)
+	if err != nil {
+		preexisting.Close()
+		t.Fatalf("create desktop library registry tables: %v", err)
+	}
+	if err := preexisting.Close(); err != nil {
+		t.Fatalf("close desktop library database: %v", err)
+	}
+
+	database, err := Open(path)
+	if err != nil {
+		t.Fatalf("Open() should complete the existing registry schema: %v", err)
+	}
+	defer database.Close()
+
+	var tableCount int
+	if err := database.QueryRowContext(context.Background(), `
+		SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'presentations'
+	`).Scan(&tableCount); err != nil {
+		t.Fatalf("check completed schema: %v", err)
+	}
+	if tableCount != 1 {
+		t.Fatalf("presentations table count = %d, want 1", tableCount)
 	}
 }
 

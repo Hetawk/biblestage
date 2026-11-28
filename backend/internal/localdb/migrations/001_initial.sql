@@ -1,10 +1,10 @@
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY NOT NULL,
     value_json TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-CREATE TABLE licenses (
+CREATE TABLE IF NOT EXISTS licenses (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL,
     holder TEXT NOT NULL DEFAULT '',
@@ -15,7 +15,7 @@ CREATE TABLE licenses (
     notes TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE translations (
+CREATE TABLE IF NOT EXISTS translations (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL,
     abbreviation TEXT NOT NULL DEFAULT '',
@@ -29,7 +29,7 @@ CREATE TABLE translations (
     license_id TEXT REFERENCES licenses(id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
-CREATE TABLE themes (
+CREATE TABLE IF NOT EXISTS themes (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL,
     definition_json TEXT NOT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE themes (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE theme_assets (
+CREATE TABLE IF NOT EXISTS theme_assets (
     id TEXT PRIMARY KEY NOT NULL,
     theme_id TEXT NOT NULL REFERENCES themes(id) ON DELETE CASCADE,
     kind TEXT NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE theme_assets (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE media_assets (
+CREATE TABLE IF NOT EXISTS media_assets (
     id TEXT PRIMARY KEY NOT NULL,
     kind TEXT NOT NULL,
     path TEXT NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE media_assets (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE presentations (
+CREATE TABLE IF NOT EXISTS presentations (
     id TEXT PRIMARY KEY NOT NULL,
     title TEXT NOT NULL,
     default_theme_id TEXT REFERENCES themes(id) ON DELETE SET NULL,
@@ -81,7 +81,7 @@ CREATE TABLE presentations (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE presentation_items (
+CREATE TABLE IF NOT EXISTS presentation_items (
     id TEXT PRIMARY KEY NOT NULL,
     presentation_id TEXT NOT NULL REFERENCES presentations(id) ON DELETE CASCADE,
     position INTEGER NOT NULL CHECK (position >= 0),
@@ -96,7 +96,7 @@ CREATE TABLE presentation_items (
     UNIQUE (presentation_id, position)
 );
 
-CREATE TABLE songs (
+CREATE TABLE IF NOT EXISTS songs (
     id TEXT PRIMARY KEY NOT NULL,
     title TEXT NOT NULL,
     author TEXT NOT NULL DEFAULT '',
@@ -110,7 +110,7 @@ CREATE TABLE songs (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE song_sections (
+CREATE TABLE IF NOT EXISTS song_sections (
     id TEXT PRIMARY KEY NOT NULL,
     song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
     section_type TEXT NOT NULL,
@@ -125,7 +125,7 @@ CREATE TABLE song_sections (
     UNIQUE (song_id, position)
 );
 
-CREATE TABLE service_programmes (
+CREATE TABLE IF NOT EXISTS service_programmes (
     id TEXT PRIMARY KEY NOT NULL,
     title TEXT NOT NULL,
     service_date TEXT,
@@ -136,7 +136,7 @@ CREATE TABLE service_programmes (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE service_items (
+CREATE TABLE IF NOT EXISTS service_items (
     id TEXT PRIMARY KEY NOT NULL,
     programme_id TEXT NOT NULL REFERENCES service_programmes(id) ON DELETE CASCADE,
     position INTEGER NOT NULL CHECK (position >= 0),
@@ -150,7 +150,7 @@ CREATE TABLE service_items (
     UNIQUE (programme_id, position)
 );
 
-CREATE TABLE history (
+CREATE TABLE IF NOT EXISTS history (
     id TEXT PRIMARY KEY NOT NULL,
     session_id TEXT NOT NULL,
     shown_at TEXT NOT NULL,
@@ -160,7 +160,7 @@ CREATE TABLE history (
     presentation_id TEXT REFERENCES presentations(id) ON DELETE SET NULL
 );
 
-CREATE TABLE display_profiles (
+CREATE TABLE IF NOT EXISTS display_profiles (
     id TEXT PRIMARY KEY NOT NULL,
     machine_id TEXT NOT NULL,
     output_role TEXT NOT NULL,
@@ -173,7 +173,7 @@ CREATE TABLE display_profiles (
     device_id TEXT NOT NULL DEFAULT ''
 );
 
-CREATE TABLE sync_queue (
+CREATE TABLE IF NOT EXISTS sync_queue (
     id TEXT PRIMARY KEY NOT NULL,
     entity TEXT NOT NULL,
     entity_id TEXT NOT NULL,
@@ -184,20 +184,20 @@ CREATE TABLE sync_queue (
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-CREATE TABLE backups (
+CREATE TABLE IF NOT EXISTS backups (
     id TEXT PRIMARY KEY NOT NULL,
     created_at TEXT NOT NULL,
     path TEXT NOT NULL,
     reason TEXT NOT NULL DEFAULT ''
 );
 
-CREATE INDEX idx_presentation_items_order
+CREATE INDEX IF NOT EXISTS idx_presentation_items_order
     ON presentation_items (presentation_id, position);
-CREATE INDEX idx_song_sections_order
+CREATE INDEX IF NOT EXISTS idx_song_sections_order
     ON song_sections (song_id, position);
-CREATE INDEX idx_service_items_order
+CREATE INDEX IF NOT EXISTS idx_service_items_order
     ON service_items (programme_id, position);
-CREATE INDEX idx_history_session_time
+CREATE INDEX IF NOT EXISTS idx_history_session_time
     ON history (session_id, shown_at DESC);
-CREATE INDEX idx_translations_language_status
+CREATE INDEX IF NOT EXISTS idx_translations_language_status
     ON translations (language, install_status);

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ type Database interface {
 type BibleProvider interface {
 	ListTranslations(context.Context, string) (json.RawMessage, error)
 	GetPassage(context.Context, string, string) (json.RawMessage, error)
+	ListChapterVerses(context.Context, string, string, int) ([]int, error)
 }
 
 type Server struct {
@@ -32,6 +34,7 @@ type Server struct {
 var (
 	languagePattern    = regexp.MustCompile(`^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$`)
 	translationPattern = regexp.MustCompile(`^[0-9]+$`)
+	bookPattern        = regexp.MustCompile(`^[A-Z0-9]{3}$`)
 	referencePattern   = regexp.MustCompile(`^[A-Z0-9]{3}(?:\.[0-9]{1,3}){1,2}(?:-[0-9]{1,3})?$`)
 )
 
@@ -40,6 +43,7 @@ func New(database Database, bible BibleProvider) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/health", s.health)
 	mux.HandleFunc("GET /api/v1/bible/translations", s.translations)
+	mux.HandleFunc("GET /api/v1/bible/chapters/{book}/{chapter}/verses", s.chapterVerses)
 	mux.HandleFunc("GET /api/v1/bible/passages/{reference}", s.passage)
 	mux.Handle("/", website.New())
 	return cors(mux)
@@ -98,6 +102,35 @@ func (s *Server) passage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeRawJSON(w, http.StatusOK, passage)
+}
+
+func (s *Server) chapterVerses(w http.ResponseWriter, r *http.Request) {
+	translationID := r.URL.Query().Get("translationId")
+	if translationID == "" {
+		translationID = publicdomain.KJVTranslationID
+	}
+	if !translationPattern.MatchString(translationID) && translationID != publicdomain.KJVTranslationID {
+		writeError(w, http.StatusBadRequest, "invalid_translation", "translationId must be a supported provider ID")
+		return
+	}
+
+	book := strings.ToUpper(strings.TrimSpace(r.PathValue("book")))
+	if !bookPattern.MatchString(book) {
+		writeError(w, http.StatusBadRequest, "invalid_book", "book must be a three-character USFM book code")
+		return
+	}
+	chapter, err := strconv.Atoi(r.PathValue("chapter"))
+	if err != nil || chapter < 1 {
+		writeError(w, http.StatusBadRequest, "invalid_chapter", "chapter must be a positive number")
+		return
+	}
+
+	verses, err := s.bible.ListChapterVerses(r.Context(), translationID, book, chapter)
+	if err != nil {
+		writeProviderError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string][]int{"verses": verses})
 }
 
 func writeProviderError(w http.ResponseWriter, err error) {
