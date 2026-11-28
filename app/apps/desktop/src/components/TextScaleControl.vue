@@ -8,7 +8,7 @@ withDefaults(
   }>(),
   {
     min: 16,
-    max: 40,
+    max: 120,
   },
 );
 

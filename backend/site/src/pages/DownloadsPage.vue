@@ -3,69 +3,93 @@ import { computed } from "vue";
 import { getPublicReleaseCatalog, releases } from "../data/releases";
 
 const catalog = computed(() => getPublicReleaseCatalog(releases));
-const platforms = ["Windows", "macOS", "Linux"] as const;
+const platformGroups = computed(() =>
+  [
+    {
+      platform: "macOS",
+      title: "Universal macOS installer",
+      description: "One installer for Apple Silicon and Intel Macs.",
+      artifacts: catalog.value.artifacts.filter((artifact) => artifact.platform === "macOS"),
+    },
+    {
+      platform: "Windows",
+      title: "Windows 64-bit installer",
+      description: "For 64-bit Windows computers.",
+      artifacts: catalog.value.artifacts.filter((artifact) => artifact.platform === "Windows"),
+    },
+  ].filter((group) => group.artifacts.length > 0),
+);
 </script>
 
 <template>
   <section class="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
     <header class="max-w-3xl">
       <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-dark">Downloads</p>
-      <h1 class="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-6xl">Get BibleStage.</h1>
+      <h1 class="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-6xl">
+        Get BibleStage for macOS and Windows.
+      </h1>
       <p class="mt-5 text-base leading-7 text-muted sm:text-lg">
-        We are preparing the first desktop release. Installers will appear here only after they are built and verified.
+        Choose the desktop installer for your computer.
       </p>
     </header>
 
     <div
       v-if="catalog.issues.length"
-      class="mt-10 rounded-xl border border-red-300 bg-red-50 p-5 text-sm leading-6 text-red-900"
+      class="mt-10 max-w-3xl rounded-xl border border-red-300 bg-red-50 p-5 text-sm leading-6 text-red-900"
       role="alert"
     >
-      Download details are being checked. No files are available until their release information is complete.
+      Download information could not be verified. Please try again later.
     </div>
 
-    <div v-else-if="catalog.artifacts.length" class="mt-12 grid gap-5 md:grid-cols-3">
+    <div v-else-if="platformGroups.length" class="mt-12 grid max-w-5xl gap-5 md:grid-cols-2">
       <article
-        v-for="platform in platforms"
-        :key="platform"
-        class="rounded-2xl border border-border bg-white/70 p-6"
+        v-for="group in platformGroups"
+        :key="group.platform"
+        class="rounded-2xl border border-border bg-white/70 p-6 sm:p-8"
       >
-        <h2 class="font-display text-2xl">{{ platform }}</h2>
-        <ul class="mt-5 space-y-4">
-          <li
-            v-for="artifact in catalog.artifacts.filter((item) => item.platform === platform)"
-            :key="artifact.fileName"
-            class="border-t border-border pt-4"
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{{ group.title }}</p>
+        <h2 class="mt-3 font-display text-3xl">BibleStage {{ group.artifacts[0]?.version }}</h2>
+        <p class="mt-2 text-sm leading-6 text-muted">
+          {{ group.description }}
+        </p>
+        <div
+          v-for="artifact in group.artifacts"
+          :key="artifact.fileName"
+          class="mt-5 border-t border-border pt-4"
+        >
+          <p class="text-sm text-muted">
+            {{ artifact.fileName }} · {{ (artifact.sizeBytes / 1024 / 1024).toFixed(1) }} MB
+          </p>
+          <details class="mt-3 text-xs text-muted">
+            <summary class="cursor-pointer font-semibold">Verify download</summary>
+            <p class="mt-2 break-all font-mono leading-5">SHA-256: {{ artifact.sha256 }}</p>
+          </details>
+          <a
+            class="mt-4 inline-flex items-center justify-center rounded-full bg-gold px-6 py-3 text-sm font-semibold text-ink transition hover:bg-gold-light"
+            :href="artifact.url"
+            :download="artifact.fileName"
           >
-            <p class="text-sm font-semibold">BibleStage {{ artifact.version }} · {{ artifact.architecture }}</p>
-            <p class="mt-1 text-xs text-muted">{{ artifact.fileName }} · {{ artifact.sizeBytes.toLocaleString() }} bytes</p>
-            <p class="mt-2 break-all font-mono text-[10px] leading-5 text-muted">SHA-256: {{ artifact.sha256 }}</p>
-            <a
-              class="mt-3 inline-flex text-sm font-semibold text-gold-dark underline underline-offset-4"
-              :href="artifact.url"
-              :download="artifact.fileName"
-            >
-              Download verified release
-            </a>
-          </li>
-        </ul>
+            Download {{ group.platform }} {{ artifact.fileName.endsWith(".msi") ? "MSI" : "installer" }}
+          </a>
+        </div>
       </article>
     </div>
 
-    <div v-else class="mt-12 grid gap-4 md:grid-cols-3">
-      <article
-        v-for="platform in platforms"
-        :key="platform"
-        class="rounded-2xl border border-border bg-white/60 p-6"
-      >
-        <p class="text-xs font-bold uppercase tracking-[0.16em] text-muted">Planned platform</p>
-        <h2 class="mt-3 font-display text-2xl">{{ platform }}</h2>
-        <p class="mt-3 text-sm leading-6 text-muted">The installer is not available yet. Check back when a verified release is published.</p>
-        <span class="mt-5 inline-flex rounded-full bg-paper-deep px-3 py-1.5 text-xs font-semibold text-muted">
-          Coming soon
-        </span>
-      </article>
-    </div>
+    <p
+      v-else
+      class="mt-10 max-w-3xl rounded-xl border border-border bg-white/60 p-5 text-sm leading-6 text-muted"
+      role="status"
+    >
+      The installers are currently unavailable. Please try again later.
+    </p>
+
+    <details class="mt-8 max-w-5xl text-sm leading-6 text-muted">
+      <summary class="cursor-pointer font-semibold">Installation and verification notes</summary>
+      <p class="mt-2">
+        The desktop installers are not code-signed. Windows or macOS may show a security prompt.
+        Each download includes a SHA-256 checksum so you can verify the file before installing.
+      </p>
+    </details>
 
     <aside class="mt-10 rounded-2xl border border-border bg-paper-deep p-6 sm:p-8">
       <h2 class="font-display text-2xl">About Bible text packages</h2>
@@ -73,8 +97,5 @@ const platforms = ["Windows", "macOS", "Linux"] as const;
         Bible text downloads are separate from the BibleStage application. A translation will be offered only when the exact edition's redistribution rights are confirmed. Provider access alone does not grant permission to redistribute text.
       </p>
     </aside>
-    <p class="mt-5 text-xs leading-5 text-muted">
-      Windows 10/11, macOS, and mainstream Linux are planned desktop targets. Exact minimum system requirements will be published with the first verified installer.
-    </p>
   </section>
 </template>

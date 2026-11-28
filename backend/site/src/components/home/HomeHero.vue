@@ -4,7 +4,7 @@
       <div>
         <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/85">
           <span class="size-1.5 rounded-full bg-[#d2a35a]"></span>
-          In development · Free to use
+          macOS and Windows apps · Free to use
         </p>
         <h1 class="mt-7 max-w-2xl font-display text-5xl leading-[1.04] font-medium tracking-tight sm:text-6xl lg:text-7xl">
           Prepare and <span class="text-[#e1ba7c]">present Bible passages.</span>
@@ -17,7 +17,7 @@
             class="inline-flex items-center justify-center rounded-full bg-[#d2a35a] px-6 py-3 text-sm font-semibold text-ink transition hover:bg-[#e1ba7c]"
             to="/downloads"
           >
-            Check download status
+            Download BibleStage
             <span class="ml-2" aria-hidden="true">→</span>
           </RouterLink>
           <a
@@ -43,19 +43,19 @@
               <span class="text-xs font-semibold tracking-wide text-white/80">BIBLESTAGE</span>
             </div>
             <span class="rounded-full border border-white/15 px-3 py-1 text-[10px] font-medium tracking-wide text-white/65">
-              DEVELOPMENT PREVIEW
+              MACOS DESKTOP APP
             </span>
           </div>
           <img
             class="block h-auto w-full"
             src="/docs/screenshots/bible-reader-kjv.png"
-            alt="BibleStage desktop development preview showing the Bible reader with KJV John 3:16."
+            alt="BibleStage desktop app showing the Bible reader with KJV John 3:16."
             width="1440"
             height="900"
           />
         </div>
         <figcaption class="relative mt-4 text-center text-xs text-white/55">
-          BibleStage desktop preview · macOS browser capture
+          BibleStage desktop app · macOS
         </figcaption>
       </figure>
     </div>

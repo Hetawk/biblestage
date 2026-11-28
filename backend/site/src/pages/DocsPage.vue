@@ -15,10 +15,7 @@ import ScreenshotGallery from "../components/docs/ScreenshotGallery.vue";
         Documentation
       </h1>
       <p class="mt-5 max-w-3xl text-base leading-7 text-muted sm:text-lg">
-        Instructions for using the current BibleStage desktop preview. This guide marks what works today and what is still planned.
-      </p>
-      <p class="mt-6 inline-flex rounded-full border border-gold/30 bg-gold/10 px-4 py-2 text-sm font-medium text-gold-dark">
-        Development preview · no public desktop installer yet
+        Practical guides for selecting passages, preparing a display, and managing a live projection in BibleStage.
       </p>
     </header>
 

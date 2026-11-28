@@ -58,7 +58,7 @@ const steps = [
       From passage selection to projection
     </h2>
     <p class="mt-4 max-w-3xl text-base leading-7 text-muted">
-      Follow the numbered steps to prepare and present a passage. Use the step links or Previous and Next controls to move through the guide; each screenshot shows the current BibleStage desktop preview.
+      Follow the numbered steps to prepare and present a passage. Use the step links or Previous and Next controls to move through the guide; each screenshot shows the BibleStage desktop interface.
     </p>
 
     <nav class="mt-6" aria-label="Walkthrough steps">

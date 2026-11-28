@@ -86,8 +86,8 @@ onMounted(refreshPackages);
         class="mt-5 rounded-lg border border-gold/20 bg-gold/5 p-4 text-sm leading-6 text-subtle"
         role="status"
       >
-        Install and offline reading are available in the BibleStage desktop app. The web preview cannot access
-        the device's SQLite library.
+        Install and offline reading require the BibleStage macOS desktop app. The browser app cannot access
+        the device's local Bible library.
       </div>
 
       <div v-else-if="loading && packages.length === 0" class="mt-5 text-sm text-muted" role="status">

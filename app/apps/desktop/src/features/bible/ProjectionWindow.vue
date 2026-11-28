@@ -2,8 +2,9 @@
 import DOMPurify from "dompurify";
 import { isTauri } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { backgroundPresets } from "../themes/backgroundPresets";
+import { findMaxFittingFontSize } from "./slideTypography";
 import {
   isProjectionMessage,
   isProjectionState,
@@ -26,9 +27,38 @@ const renderedPassage = computed(() =>
 const renderedSecondaryPassage = computed(() =>
   state.value?.secondaryContent ? DOMPurify.sanitize(state.value.secondaryContent) : "",
 );
+const projectionViewport = ref<HTMLElement | null>(null);
+const projectionFrame = ref<HTMLElement | null>(null);
+const projectionCopy = ref<HTMLElement | null>(null);
+const displayFontSize = ref(40);
 const isNative = isTauri();
 let channel: BroadcastChannel | null = null;
 let unlistenState: (() => void) | undefined;
+let resizeObserver: ResizeObserver | undefined;
+let fitFrame = 0;
+
+async function fitPassageText(): Promise<void> {
+  await nextTick();
+  const frame = projectionFrame.value;
+  const copy = projectionCopy.value;
+  if (!frame || !copy || !state.value?.content) return;
+
+  const requestedSize = Math.min(120, Math.floor(state.value.fontSize));
+  const fittedSize = findMaxFittingFontSize(requestedSize, 12, (fontSize) => {
+    copy.style.fontSize = `${fontSize}px`;
+    return frame.scrollWidth <= frame.clientWidth && frame.scrollHeight <= frame.clientHeight;
+  });
+  displayFontSize.value = fittedSize ?? 12;
+  copy.style.fontSize = `${displayFontSize.value}px`;
+}
+
+function schedulePassageFit(): void {
+  if (fitFrame) window.cancelAnimationFrame(fitFrame);
+  fitFrame = window.requestAnimationFrame(() => {
+    fitFrame = 0;
+    void fitPassageText();
+  });
+}
 
 function handleBrowserMessage(event: MessageEvent<unknown>): void {
   if (!isProjectionMessage(event.data)) return;
@@ -54,6 +84,11 @@ onMounted(async () => {
       channel.addEventListener("message", handleBrowserMessage);
       channel.postMessage({ type: "request" } satisfies ProjectionMessage);
     }
+    if (projectionViewport.value) {
+      resizeObserver = new ResizeObserver(schedulePassageFit);
+      resizeObserver.observe(projectionViewport.value);
+    }
+    schedulePassageFit();
   } catch (error) {
     connectionError.value = error instanceof Error
       ? error.message
@@ -61,15 +96,23 @@ onMounted(async () => {
   }
 });
 
+watch(
+  () => [state.value?.content, state.value?.secondaryContent, state.value?.fontSize],
+  schedulePassageFit,
+  { flush: "post" },
+);
+
 onBeforeUnmount(() => {
   unlistenState?.();
   channel?.removeEventListener("message", handleBrowserMessage);
   channel?.close();
+  resizeObserver?.disconnect();
+  if (fitFrame) window.cancelAnimationFrame(fitFrame);
 });
 </script>
 
 <template>
-  <main class="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-ink text-white">
+  <main ref="projectionViewport" class="relative isolate flex h-dvh w-full items-center justify-center overflow-hidden bg-ink text-white">
     <img
       v-if="activeBackground.imageSrc"
       class="absolute inset-0 size-full object-cover"
@@ -82,26 +125,29 @@ onBeforeUnmount(() => {
 
     <p
       v-if="state?.content && state.reference"
-      class="absolute inset-x-0 top-5 z-10 px-6 text-center font-mono text-xs font-medium tracking-[0.28em] text-white/75 sm:text-sm"
+      class="absolute inset-x-0 top-3 z-10 px-2 text-center font-mono text-xs font-medium tracking-[0.2em] text-white/75 sm:text-sm"
       aria-label="Projected passage reference"
     >
       {{ state.reference }}
     </p>
 
-    <div v-if="state?.content" class="relative z-10 max-h-screen w-full overflow-y-auto px-6 py-10 text-center sm:px-12 lg:px-20">
-      <div class="mx-auto w-full max-w-6xl rounded-xl bg-black/35 px-5 py-6 shadow-2xl backdrop-blur-[2px] sm:px-10 sm:py-9">
+    <div
+      v-if="state?.content"
+      class="relative z-10 flex h-full w-full items-center justify-center px-2 pb-2 pt-12 sm:px-4 sm:pb-4 sm:pt-14"
+    >
+      <div
+        ref="projectionFrame"
+        class="mx-auto max-h-full w-full max-w-[96vw] overflow-auto rounded-lg bg-black/35 px-3 py-4 text-center shadow-2xl backdrop-blur-[2px] sm:px-5 sm:py-5"
+      >
         <div
+          ref="projectionCopy"
           class="projection-copy font-display leading-snug text-white"
-          :style="{ fontSize: `${state.fontSize}px` }"
-          v-html="renderedPassage"
-        />
-        <div v-if="renderedSecondaryPassage" class="mx-auto my-6 h-px w-20 bg-gold-light/70" />
-        <div
-          v-if="renderedSecondaryPassage"
-          class="projection-copy font-display leading-snug text-white"
-          :style="{ fontSize: `${state.fontSize}px` }"
-          v-html="renderedSecondaryPassage"
-        />
+          :style="{ fontSize: `${displayFontSize}px` }"
+        >
+          <div v-html="renderedPassage" />
+          <div v-if="renderedSecondaryPassage" class="mx-auto my-6 h-px w-20 bg-gold-light/70" />
+          <div v-if="renderedSecondaryPassage" v-html="renderedSecondaryPassage" />
+        </div>
       </div>
     </div>
     <div v-else-if="connectionError" class="relative z-10 px-6 text-center">

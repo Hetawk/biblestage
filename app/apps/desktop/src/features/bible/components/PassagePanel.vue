@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import TextScaleControl from "../../../components/TextScaleControl.vue";
 import type { Passage, Translation } from "../../../types/bible";
+import { translationAbbreviation } from "../translationOptions";
 
 const props = defineProps<{
   passage: Passage | null;
@@ -46,21 +47,36 @@ const selectedTranslationName = computed(() => {
   );
   return translation ? props.translationOptionLabel(translation) : props.translationLabel;
 });
+const selectedTranslationAbbreviation = computed(() => {
+  const translation = props.translations.find(
+    (item) => String(item.id) === translationId.value,
+  );
+  return translation
+    ? translationAbbreviation(translation) || selectedTranslationName.value
+    : selectedTranslationName.value;
+});
 </script>
 
 <template>
   <section class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-surface px-4 pt-3 sm:px-5">
-    <div class="flex flex-col gap-2 border-b border-white/10 pb-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="grid min-w-0 gap-3 border-b border-white/10 pb-2.5">
       <div class="flex min-w-0 flex-wrap items-center gap-2">
         <span class="truncate font-mono text-xs text-gold-light">
           {{ passage?.reference ?? "Your passage will appear here" }}
         </span>
-        <div v-if="passage" class="relative">
+        <div
+          v-if="passage"
+          class="relative flex h-9 w-20 shrink-0 items-center rounded border border-gold/25 bg-gold/10 px-2 pr-6 text-sm text-gold-light transition hover:border-gold/60 focus-within:border-gold-light focus-within:ring-2 focus-within:ring-gold-light/20"
+          :title="selectedTranslationName"
+        >
           <label class="sr-only" for="reader-translation">Passage translation</label>
+          <span class="truncate" aria-hidden="true">
+            {{ selectedTranslationAbbreviation }}
+          </span>
           <select
             id="reader-translation"
             v-model="translationId"
-            class="h-9 max-w-56 min-w-32 appearance-none rounded border border-gold/25 bg-gold/10 py-1 pl-2 pr-7 text-sm text-gold-light outline-none transition hover:border-gold/60 focus:border-gold-light focus:ring-2 focus:ring-gold-light/20 disabled:cursor-wait disabled:opacity-60"
+            class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-wait"
             :disabled="loading || translations.length === 0"
             :title="selectedTranslationName"
           >
@@ -88,7 +104,7 @@ const selectedTranslationName = computed(() => {
           Clear
         </button>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-2">
         <div class="grid justify-items-center gap-1" role="group" aria-label="Book navigation">
           <span class="font-mono text-[10px] uppercase tracking-wider text-muted">Book</span>
           <div class="flex items-center gap-1">

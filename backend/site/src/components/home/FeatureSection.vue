@@ -16,7 +16,7 @@
           <span class="font-mono text-xs font-bold tracking-widest text-gold-dark">01</span>
           <h3 class="mt-5 font-display text-2xl font-medium">Readable passage previews</h3>
           <p class="mt-3 text-sm leading-6 text-muted">
-            Adjust passage size and background while reviewing text in the current desktop preview.
+            Adjust passage size and background while reviewing text in the BibleStage desktop app.
           </p>
         </article>
         <article class="rounded-2xl border border-border bg-white/60 p-7">
@@ -30,7 +30,7 @@
           <span class="font-mono text-xs font-bold tracking-widest text-gold-dark">03</span>
           <h3 class="mt-5 font-display text-2xl font-medium">Offline Bible library</h3>
           <p class="mt-3 text-sm leading-6 text-muted">
-            Local Bible packages and book, chapter, and verse browsing are in development; downloads require verified rights.
+            Browse and read installed Bible packages offline, with book, chapter, and verse lists based on each edition. Package availability depends on redistribution rights.
           </p>
         </article>
       </div>

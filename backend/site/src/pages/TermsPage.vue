@@ -2,7 +2,7 @@
   <article class="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-24">
     <p class="text-xs font-bold uppercase tracking-[0.18em] text-gold-dark">Legal</p>
     <h1 class="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-5xl">Terms of Use</h1>
-    <p class="mt-4 text-sm text-muted">Draft for review before public launch</p>
+    <p class="mt-4 text-sm text-muted">Terms for BibleStage software and services</p>
 
     <div class="mt-8 rounded-xl border border-[#d6b67d] bg-[#f7eddc] p-5 text-sm leading-6 text-ink">
       These terms are a working summary and have not been reviewed by legal counsel. The
@@ -19,7 +19,7 @@
       <section>
         <h2>1. About BibleStage</h2>
         <p>
-          BibleStage is a free Bible presentation product in development by EKD Digital. The public website provides product information and release details; it is not the full presentation application.
+          BibleStage is a free Bible presentation product by EKD Digital. The website provides product information, documentation, and release downloads; the desktop app provides the presentation workspace.
         </p>
       </section>
       <section>
