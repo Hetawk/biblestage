@@ -240,6 +240,7 @@ Naming conventions: use concise, descriptive kebab-case for route and feature-di
 | FR-PREF-03 | About and Support presents verified EKD Digital information, support contacts, license status, and a contact route for sponsorship or patronage; BibleStage does not process payments. | MVP |
 | FR-PREF-04 | The primary sidebar remains visible while workspace content scrolls and can scroll independently when its navigation exceeds the viewport. | MVP |
 | FR-PREF-05 | Start with a compact icon sidebar, allow expansion/collapse, and provide an exit-safe focus mode that hides navigation and app chrome while using the available screen. | MVP |
+| FR-PREF-06 | Fit reader text to the available panel while preserving the requested presentation size; if the passage cannot fit at the readable minimum, keep it reachable by scrolling rather than clipping it. | MVP |
 | FR-WEB-01 | Public landing page explains BibleStage's purpose, features, supported platforms, system requirements, license, and how to get started. | P1 |
 | FR-WEB-02 | `/downloads` lists verified application releases by version and platform, with release notes, file size, checksum, and download links. | P1 |
 | FR-WEB-03 | Publish Terms of Use, Privacy Policy, software license, and support/contact pages; obtain legal review for legal terms before launch. | P1 |

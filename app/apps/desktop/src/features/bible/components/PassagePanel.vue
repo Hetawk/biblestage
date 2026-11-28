@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import TextScaleControl from "../../../components/TextScaleControl.vue";
 import type { Passage, Translation } from "../../../types/bible";
+import { findMaxFittingFontSize } from "../slideTypography";
 import { translationAbbreviation } from "../translationOptions";
 
 const props = defineProps<{
@@ -38,6 +39,11 @@ const emit = defineEmits<{
 }>();
 const translationId = defineModel<string>("translationId", { required: true });
 const fontSize = defineModel<number>("fontSize", { required: true });
+const readerFrame = ref<HTMLElement | null>(null);
+const readerCopy = ref<HTMLElement | null>(null);
+const displayFontSize = ref(22);
+let resizeObserver: ResizeObserver | undefined;
+let fitFrame = 0;
 const hasCurrentTranslation = computed(() =>
   props.translations.some((translation) => String(translation.id) === translationId.value),
 );
@@ -54,6 +60,58 @@ const selectedTranslationAbbreviation = computed(() => {
   return translation
     ? translationAbbreviation(translation) || selectedTranslationName.value
     : selectedTranslationName.value;
+});
+
+async function fitReaderText(): Promise<void> {
+  await nextTick();
+  const frame = readerFrame.value;
+  const copy = readerCopy.value;
+  if (!frame || !copy || !props.passage?.content) return;
+
+  const requestedSize = Math.floor(fontSize.value);
+  const fittedSize = findMaxFittingFontSize(requestedSize, 12, (size) => {
+    copy.style.fontSize = `${size}px`;
+    return frame.scrollWidth <= frame.clientWidth && frame.scrollHeight <= frame.clientHeight;
+  });
+  displayFontSize.value = fittedSize ?? 12;
+  copy.style.fontSize = `${displayFontSize.value}px`;
+}
+
+function scheduleReaderFit(): void {
+  if (fitFrame) window.cancelAnimationFrame(fitFrame);
+  fitFrame = window.requestAnimationFrame(() => {
+    fitFrame = 0;
+    void fitReaderText();
+  });
+}
+
+watch(
+  () => [props.renderedPassage, fontSize.value],
+  () => {
+    if (readerFrame.value) readerFrame.value.scrollTop = 0;
+    scheduleReaderFit();
+  },
+  { flush: "post" },
+);
+
+watch(
+  readerFrame,
+  (frame) => {
+    resizeObserver?.disconnect();
+    if (frame) resizeObserver?.observe(frame);
+  },
+  { flush: "post" },
+);
+
+onMounted(() => {
+  resizeObserver = new ResizeObserver(scheduleReaderFit);
+  if (readerFrame.value) resizeObserver.observe(readerFrame.value);
+  scheduleReaderFit();
+});
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  if (fitFrame) window.cancelAnimationFrame(fitFrame);
 });
 </script>
 
@@ -208,8 +266,17 @@ const selectedTranslationAbbreviation = computed(() => {
       </div>
     </div>
 
-    <div v-if="passage" class="max-h-[34vh] overflow-y-auto py-4 font-display leading-relaxed text-text sm:px-2">
-      <div class="passage-copy" :style="{ fontSize: `${fontSize}px` }" v-html="renderedPassage" />
+    <div
+      v-if="passage"
+      ref="readerFrame"
+      class="max-h-[34vh] overflow-y-auto py-4 font-display leading-relaxed text-text sm:px-2"
+    >
+      <div
+        ref="readerCopy"
+        class="passage-copy"
+        :style="{ fontSize: `${displayFontSize}px` }"
+        v-html="renderedPassage"
+      />
     </div>
     <div v-else class="flex min-h-36 flex-col items-center justify-center py-4 text-center">
       <div class="grid size-10 place-items-center rounded-xl border border-gold/25 bg-gold/10 text-lg text-gold-light" aria-hidden="true">
@@ -221,6 +288,9 @@ const selectedTranslationAbbreviation = computed(() => {
 
     <div v-if="passage" class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 py-2.5 text-[11px] text-muted">
       <span>Fetched through the BibleStage API</span>
+      <span v-if="displayFontSize < fontSize" role="status">
+        Reader text fitted to {{ displayFontSize }} px to keep the passage visible
+      </span>
       <span class="font-medium text-gold-light">
         {{ projecting ? "Projection active · updates live" : "Preview only · not sent live" }}
       </span>

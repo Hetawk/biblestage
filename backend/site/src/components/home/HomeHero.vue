@@ -48,8 +48,8 @@
           </div>
           <img
             class="block h-auto w-full"
-            src="/docs/screenshots/bible-reader-kjv.png"
-            alt="BibleStage desktop app showing the Bible reader with KJV John 3:16."
+            src="/docs/screenshots/bible-reader-kjv.png?v=2"
+            alt="BibleStage desktop workspace showing the KJV Bible reader."
             width="1440"
             height="900"
           />

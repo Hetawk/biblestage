@@ -116,6 +116,8 @@ show a security prompt during installation.
   separately.
 - Keep Focus mode within the current app window; it is a layout change, not a
   native full-screen request.
+- Fit reader text to the available panel height and preserve scrolling as a
+  fallback when content cannot fit at the readable minimum.
 - Keep Scripture readable and adjustable. Backgrounds and gradients must work
   locally and maintain strong text contrast.
 - The repository license covers project code and documentation owned by EKD
