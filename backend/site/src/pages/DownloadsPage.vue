@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { getPublicReleaseCatalog, releases } from "../data/releases";
+import { getPublicReleaseCatalog, releases, type PublicArtifact } from "../data/releases";
 
 const catalog = computed(() => getPublicReleaseCatalog(releases));
 const platformGroups = computed(() =>
   [
     {
       platform: "macOS",
-      title: "Universal macOS installer",
-      description: "One installer for Apple Silicon and Intel Macs.",
+      title: "macOS installers",
+      description: "Choose the build for your Mac's processor to keep the download smaller.",
       artifacts: catalog.value.artifacts.filter((artifact) => artifact.platform === "macOS"),
     },
     {
@@ -19,6 +19,19 @@ const platformGroups = computed(() =>
     },
   ].filter((group) => group.artifacts.length > 0),
 );
+
+function downloadTarget(artifact: PublicArtifact): string {
+  if (artifact.platform === "macOS") {
+    if (artifact.architecture === "arm64" || artifact.architecture === "aarch64") {
+      return "Apple Silicon Mac";
+    }
+    if (artifact.architecture === "x64" || artifact.architecture === "x86_64") {
+      return "Intel Mac";
+    }
+    return "macOS";
+  }
+  return artifact.architecture === "arm64" ? "Windows ARM64" : "Windows x64";
+}
 </script>
 
 <template>
@@ -69,7 +82,7 @@ const platformGroups = computed(() =>
             :href="artifact.url"
             :download="artifact.fileName"
           >
-            Download {{ group.platform }} {{ artifact.fileName.endsWith(".msi") ? "MSI" : "installer" }}
+            Download for {{ downloadTarget(artifact) }}
           </a>
         </div>
       </article>

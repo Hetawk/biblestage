@@ -9,7 +9,7 @@
       <article class="rounded-xl border border-border bg-white/60 p-5">
         <h3 class="font-semibold">Universal desktop app</h3>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-base leading-7 text-muted">
-          <li>A universal macOS installer for Apple Silicon and Intel Macs.</li>
+          <li>Separate macOS installers for Apple Silicon and Intel Macs; choose the one for your processor.</li>
           <li>A native installer for 64-bit Windows computers.</li>
           <li>Passage lookup and edition-specific book, chapter, and verse navigation.</li>
           <li>Live projection window, adjustable text, and locally bundled backgrounds.</li>

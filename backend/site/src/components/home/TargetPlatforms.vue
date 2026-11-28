@@ -16,7 +16,7 @@
         <article class="rounded-2xl border border-border bg-paper px-6 py-7">
           <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">macOS</p>
           <p class="mt-3 font-display text-2xl">Apple Silicon + Intel</p>
-          <p class="mt-2 text-sm leading-6 text-muted">One universal installer for both Mac architectures.</p>
+          <p class="mt-2 text-sm leading-6 text-muted">Separate compact installers for each Mac architecture.</p>
         </article>
         <article class="rounded-2xl border border-border bg-paper px-6 py-7">
           <p class="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">Windows</p>
