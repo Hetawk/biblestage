@@ -92,3 +92,41 @@ func TestNonReadMethodsAreRejected(t *testing.T) {
 		t.Fatalf("Allow = %q, want GET, HEAD", got)
 	}
 }
+
+func TestPageRoutesServeTheirOwnHTMLEvenWhenAFolderSharesTheName(t *testing.T) {
+	handler := NewFromFS(fstest.MapFS{
+		"dist/index.html":                  {Data: []byte("home")},
+		"dist/docs.html":                   {Data: []byte("docs")},
+		"dist/404.html":                    {Data: []byte("missing")},
+		"dist/docs/screenshots/reader.png": {Data: []byte("png")},
+	})
+
+	for route, want := range map[string]struct {
+		status int
+		body   string
+	}{
+		"/":                 {http.StatusOK, "home"},
+		"/docs":             {http.StatusOK, "docs"},
+		"/docs/":            {http.StatusOK, "docs"},
+		"/docs/screenshots": {http.StatusNotFound, "missing"},
+		"/not-a-page":       {http.StatusNotFound, "missing"},
+	} {
+		response := httptest.NewRecorder()
+		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, route, nil))
+		if response.Code != want.status || response.Body.String() != want.body {
+			t.Errorf("%s = %d %q, want %d %q", route, response.Code, response.Body.String(), want.status, want.body)
+		}
+	}
+}
+
+func TestFolderWithoutPageHTMLFallsBackToAppShell(t *testing.T) {
+	handler := NewFromFS(fstest.MapFS{
+		"dist/index.html":                  {Data: []byte("home")},
+		"dist/docs/screenshots/reader.png": {Data: []byte("png")},
+	})
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/docs", nil))
+	if response.Code != http.StatusOK || response.Body.String() != "home" {
+		t.Fatalf("/docs = %d %q, want app shell", response.Code, response.Body.String())
+	}
+}

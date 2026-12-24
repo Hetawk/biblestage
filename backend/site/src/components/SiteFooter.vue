@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
     <div class="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
       <div>
         <RouterLink class="inline-flex items-center gap-3" to="/">
-          <img class="size-10 object-contain" src="/BibleStage-Logo.png" alt="" />
+          <img class="size-10 object-contain" src="/BibleStage-Logo-120.webp" alt="" width="120" height="80" />
           <span class="font-display text-lg font-semibold">BibleStage</span>
         </RouterLink>
         <p class="mt-4 max-w-sm text-sm leading-6 text-muted">

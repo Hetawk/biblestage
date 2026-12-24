@@ -140,7 +140,8 @@ function downloadTargetLabel(): string {
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_20%,rgb(177_122_46_/_22%),transparent_55%)]" />
         <img
           class="relative max-h-[34rem] w-full rounded-xl border border-white/10 object-contain shadow-2xl shadow-black/30"
-          src="/docs/screenshots/bible-reader-kjv.png?v=2"
+          src="/docs/screenshots/bible-reader-kjv.webp"
+          fetchpriority="high"
           alt="BibleStage desktop workspace showing Bible passage preparation and presentation."
           width="1440"
           height="900"

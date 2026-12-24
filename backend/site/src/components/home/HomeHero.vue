@@ -39,13 +39,14 @@
         <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#211e1a] shadow-2xl shadow-black/30">
           <div class="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
             <div class="flex items-center gap-2.5">
-              <img class="size-7 object-contain" src="/BibleStage-Logo.png" alt="" />
+              <img class="size-7 object-contain" src="/BibleStage-Logo-120.webp" alt="" width="120" height="80" />
               <span class="text-xs font-semibold tracking-wide text-white/80">BIBLESTAGE</span>
             </div>
           </div>
           <img
             class="block h-auto w-full"
-            src="/docs/screenshots/bible-reader-kjv.png?v=2"
+            src="/docs/screenshots/bible-reader-kjv.webp"
+            fetchpriority="high"
             alt="BibleStage desktop workspace showing the KJV Bible reader."
             width="1440"
             height="900"

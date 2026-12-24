@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed, watchEffect } from "vue";
+import { watchEffect } from "vue";
 import { useRoute, RouterView } from "vue-router";
 import SiteFooter from "./components/SiteFooter.vue";
 import SiteHeader from "./components/SiteHeader.vue";
+import { applyHead } from "./seo/applyHead";
+import { notFoundPage, type PageSeo } from "./seo/pages";
 
 const route = useRoute();
-const pageTitle = computed(() => String(route.meta.title ?? "BibleStage"));
-
 watchEffect(() => {
-  document.title = `${pageTitle.value} | BibleStage`;
+  const page = (route.meta.seo as PageSeo | undefined) ?? null;
+  const { title, description } = page ?? notFoundPage;
+  applyHead(page, title, description);
 });
 </script>
 

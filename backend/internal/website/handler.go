@@ -39,10 +39,13 @@ func NewFromFS(files fs.FS) http.Handler {
 			return
 		}
 
-		content, err := fs.ReadFile(files, path.Join("dist", name))
-		if errors.Is(err, fs.ErrNotExist) && path.Ext(name) == "" {
-			name = "index.html"
-			content, err = fs.ReadFile(files, "dist/index.html")
+		status := http.StatusOK
+		var content []byte
+		var err error
+		if path.Ext(name) == "" {
+			name, content, status, err = readPage(files, name)
+		} else {
+			content, err = readFile(files, name)
 		}
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
@@ -62,8 +65,51 @@ func NewFromFS(files fs.FS) http.Handler {
 		if contentType := mime.TypeByExtension(path.Ext(name)); contentType != "" {
 			w.Header().Set("Content-Type", contentType)
 		}
+		if status != http.StatusOK {
+			w.WriteHeader(status)
+			if r.Method == http.MethodGet {
+				_, _ = w.Write(content)
+			}
+			return
+		}
 		http.ServeContent(w, r, path.Base(name), time.Time{}, bytes.NewReader(content))
 	})
+}
+
+// readFile reads one built file. Directories count as missing: /docs is both a
+// page and the folder that holds its screenshots.
+func readFile(files fs.FS, name string) ([]byte, error) {
+	full := path.Join("dist", name)
+	info, err := fs.Stat(files, full)
+	if err != nil {
+		return nil, err
+	}
+	if info.IsDir() {
+		return nil, fs.ErrNotExist
+	}
+	return fs.ReadFile(files, full)
+}
+
+// readPage resolves a page route to its own HTML file, then to the not-found
+// page, then to the plain app shell.
+func readPage(files fs.FS, route string) (string, []byte, int, error) {
+	candidates := []struct {
+		name   string
+		status int
+	}{
+		{route + ".html", http.StatusOK},
+		{"404.html", http.StatusNotFound},
+		{"index.html", http.StatusOK},
+	}
+	var err error
+	for _, candidate := range candidates {
+		var content []byte
+		content, err = readFile(files, candidate.name)
+		if !errors.Is(err, fs.ErrNotExist) {
+			return candidate.name, content, candidate.status, err
+		}
+	}
+	return "index.html", nil, http.StatusOK, err
 }
 
 func isHiddenPath(name string) bool {
@@ -82,7 +128,7 @@ func setSecurityHeaders(w http.ResponseWriter) {
 }
 
 func setAssetHeaders(w http.ResponseWriter, name string) {
-	if name == "index.html" {
+	if strings.HasSuffix(name, ".html") {
 		w.Header().Set("Cache-Control", "no-cache")
 		return
 	}

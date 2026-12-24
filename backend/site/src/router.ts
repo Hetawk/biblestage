@@ -5,49 +5,49 @@ import {
   type RouterHistory,
   type RouteRecordRaw,
 } from "vue-router";
+import { pages } from "./seo/pages";
 
 export const siteRoutes: RouteRecordRaw[] = [
   {
-    path: "/",
+    path: pages.home.path,
     name: "home",
     component: () => import("./pages/HomePage.vue"),
-    meta: { title: "Bible presentation software" },
+    meta: { seo: pages.home },
   },
   {
-    path: "/docs",
+    path: pages.docs.path,
     name: "docs",
     component: () => import("./pages/DocsPage.vue"),
-    meta: { title: "Documentation" },
+    meta: { seo: pages.docs },
   },
   {
-    path: "/downloads",
+    path: pages.downloads.path,
     name: "downloads",
     component: () => import("./pages/DownloadsPage.vue"),
-    meta: { title: "Downloads" },
+    meta: { seo: pages.downloads },
   },
   {
-    path: "/terms",
+    path: pages.terms.path,
     name: "terms",
     component: () => import("./pages/TermsPage.vue"),
-    meta: { title: "Terms of Use" },
+    meta: { seo: pages.terms },
   },
   {
-    path: "/privacy",
+    path: pages.privacy.path,
     name: "privacy",
     component: () => import("./pages/PrivacyPage.vue"),
-    meta: { title: "Privacy" },
+    meta: { seo: pages.privacy },
   },
   {
-    path: "/support",
+    path: pages.support.path,
     name: "support",
     component: () => import("./pages/SupportPage.vue"),
-    meta: { title: "Support" },
+    meta: { seo: pages.support },
   },
   {
     path: "/:pathMatch(.*)*",
     name: "not-found",
     component: () => import("./pages/NotFoundPage.vue"),
-    meta: { title: "Page not found" },
   },
 ];
 

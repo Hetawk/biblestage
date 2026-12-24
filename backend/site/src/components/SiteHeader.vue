@@ -26,15 +26,15 @@ function closeMenu(): void {
         aria-label="BibleStage home"
         @click="closeMenu"
       >
-        <img class="size-10 shrink-0 object-contain" src="/BibleStage-Logo.png" alt="" />
+        <img class="size-10 shrink-0 object-contain" src="/BibleStage-Logo-120.webp" alt="" width="120" height="80" />
         <span class="min-w-0">
           <span class="block font-display text-lg font-semibold leading-tight tracking-tight">BibleStage</span>
-          <span class="hidden text-[11px] leading-tight text-muted sm:block">Bible presentation software</span>
+          <span class="hidden whitespace-nowrap text-[11px] leading-tight text-muted sm:block">Bible presentation software</span>
         </span>
       </RouterLink>
 
       <button
-        class="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-ink md:hidden"
+        class="grid size-10 shrink-0 place-items-center rounded-lg border border-border text-ink lg:hidden"
         type="button"
         :aria-expanded="menuOpen"
         aria-controls="site-navigation"
@@ -51,14 +51,14 @@ function closeMenu(): void {
 
       <nav
         id="site-navigation"
-        class="absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-border bg-paper px-5 py-4 shadow-lg md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0 md:shadow-none"
-        :class="menuOpen ? 'flex' : 'hidden md:flex'"
+        class="absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-border bg-paper px-5 py-4 shadow-lg lg:static lg:flex lg:flex-row lg:items-center lg:gap-7 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+        :class="menuOpen ? 'flex' : 'hidden lg:flex'"
         aria-label="Main navigation"
       >
         <RouterLink
           v-for="item in navigation"
           :key="item.label"
-          class="rounded-md px-3 py-2 text-sm font-medium text-muted transition hover:bg-paper-deep hover:text-ink md:px-0 md:py-1 md:hover:bg-transparent"
+          class="rounded-md px-3 py-2 text-sm font-medium text-muted transition hover:bg-paper-deep hover:text-ink lg:px-0 lg:py-1 lg:hover:bg-transparent"
           :to="item.to"
           :aria-current="route.path === item.to ? 'page' : undefined"
           @click="closeMenu"
@@ -66,7 +66,7 @@ function closeMenu(): void {
           {{ item.label }}
         </RouterLink>
         <RouterLink
-          class="mt-2 inline-flex items-center justify-center rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gold-dark md:mt-0"
+          class="mt-2 inline-flex items-center justify-center whitespace-nowrap rounded-full bg-gold-dark px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink lg:mt-0"
           to="/downloads"
           @click="closeMenu"
         >
